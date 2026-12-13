@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a4a6b">
+<title>رونق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: phone-width app column with sticky top bar and a bottom nav whose centre button opens the QR passport.
+   The clinic-side patient file uses a wide two-column layout with a sidebar. */
+:root{
+  --bg:#FBF7F8; --surface:#FFFFFF; --soft:#F6EEF1; --line:#ECE2E6;
+  --ink:#3A2E36; --muted:#8A7C85;
+  --plum:#6B4C61; --plum-ink:#FFFFFF; --plum-soft:#EFE5EB; --plum-deep:#5E4356;
+  --pink:#D9A6B6; --pink-soft:#F6E7ED;
+  --green:#5D8A72; --green-soft:#E7F1EB; --amber:#9C7A45; --amber-soft:#F7F0E1;
+  --red:#A9606E; --red-soft:#F8E9EC; --lav:#B7A6C9; --lav-soft:#EFEAF5;
+  --font:"Tajawal",Tahoma,"Segoe UI",sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1C181B; --surface:#262126; --soft:#2F292E; --line:#3A3339;
+  --ink:#EDE5EA; --muted:#AA9CA5;
+  --plum:#C9A9BE; --plum-ink:#2A1F27; --plum-soft:#3A2F37; --plum-deep:#4A3744;
+  --pink:#D9A6B6; --pink-soft:#3E2E35;
+  --green:#9CC4AE; --green-soft:#233129; --amber:#D4B582; --amber-soft:#352D20;
+  --red:#E0A0AC; --red-soft:#3D2A2F; --lav:#B7A6C9; --lav-soft:#312B3A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1C181B; --surface:#262126; --soft:#2F292E; --line:#3A3339;
+  --ink:#EDE5EA; --muted:#AA9CA5;
+  --plum:#C9A9BE; --plum-ink:#2A1F27; --plum-soft:#3A2F37; --plum-deep:#4A3744;
+  --pink:#D9A6B6; --pink-soft:#3E2E35;
+  --green:#9CC4AE; --green-soft:#233129; --amber:#D4B582; --amber-soft:#352D20;
+  --red:#E0A0AC; --red-soft:#3D2A2F; --lav:#B7A6C9; --lav-soft:#312B3A; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;margin:0}
+.app{direction:rtl;max-width:560px;margin:0 auto;min-height:100vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+.app.wide{max-width:1180px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding-block:14px 10px;min-height:64px}
+.topbar h1{font-size:1.45rem;font-weight:800;margin:0;color:var(--plum);flex:1;line-height:1.3}
+.topbar .sub{font-size:.8rem;color:var(--muted);font-weight:500}
+.iconbtn{width:42px;height:42px;min-height:42px;border-radius:12px;padding:0;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn.fill{background:var(--plum);color:var(--plum-ink);border-color:transparent}
+h2{font-size:1.2rem;margin:0;font-weight:700;line-height:1.4;text-wrap:balance}
+h3{font-size:1rem;margin:0;font-weight:700;line-height:1.45}
+p{margin:0}
+.muted{color:var(--muted)} .small{font-size:.86rem} .xs{font-size:.76rem}
+.stack{display:flex;flex-direction:column;gap:14px}
+.stack.tight{gap:8px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card.hero{background:var(--plum-deep);color:#fff;border:0}
+.card.hero .muted{color:rgba(255,255,255,.75)}
+.card.pink{background:var(--pink-soft);border-color:transparent}
+.card.amber{background:var(--amber-soft);border-color:transparent}
+.card.green{background:var(--green-soft);border-color:transparent}
+.card.dashed{border-style:dashed;background:transparent}
+.label{font-size:.8rem;font-weight:700;color:var(--muted);margin:4px 2px -6px}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:10px 18px;font-weight:700;background:var(--plum);color:var(--plum-ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+button.ghost,.btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--plum)}
+button.soft{background:var(--soft);color:var(--ink)}
+button.text{background:none;color:var(--plum);padding:4px 2px;min-height:auto;font-weight:700}
+button.danger{background:none;color:var(--red);min-height:auto;padding:6px 2px}
+button.sm,.btn.sm{min-height:36px;padding:6px 14px;font-size:.86rem;border-radius:11px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.full{width:100%}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+label.field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.92rem}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=search],select,textarea{font:inherit;font-weight:400;width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:13px;padding:10px 12px;min-height:48px}
+textarea{min-height:90px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--plum)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:500;font-size:.9rem;min-height:38px;white-space:nowrap;cursor:pointer}
+label.chip{position:relative}
+label.chip input{position:absolute;opacity:0;pointer-events:none}
+label.chip:has(input:checked),.chip[aria-pressed="true"]{background:var(--plum);border-color:var(--plum);color:var(--plum-ink)}
+label.chip:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.opts label.chip{border-radius:14px;flex-direction:column;align-items:flex-start;padding:10px 12px;line-height:1.4;white-space:normal;gap:2px}
+.opts label.chip small{font-weight:400;opacity:.8;font-size:.78rem}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.tag.plum{background:var(--plum-soft);color:var(--plum)}
+.tag.green{background:var(--green-soft);color:var(--green)}
+.tag.amber{background:var(--amber-soft);color:var(--amber)}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.pink{background:var(--pink-soft);color:var(--red)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{background:none;color:var(--muted);min-height:40px;border-radius:11px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--plum);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.progress{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--pink);border-radius:99px}
+/* steps */
+.steplist{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.step .num{flex:none;width:34px;height:34px;border-radius:10px;background:var(--plum-soft);color:var(--plum);display:grid;place-items:center;font-weight:800}
+.step .t{font-weight:700}
+.step .d{font-size:.84rem;color:var(--muted);line-height:1.5}
+.step.done .t{text-decoration:line-through;color:var(--muted)}
+.step.paused{opacity:.6}
+.check{appearance:none;flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--line);margin:0;display:grid;place-items:center;cursor:pointer;background:var(--surface)}
+.check:checked{background:var(--plum);border-color:var(--plum)}
+.check:checked::after{content:"";width:7px;height:13px;border:solid var(--plum-ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+/* switch */
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
+.switch input{appearance:none;width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:right .2s}
+.switch input:checked{background:var(--plum)}
+.switch input:checked::after{right:23px}
+.divide>*+*{border-top:1px solid var(--line)}
+/* nav */
+nav.tabs{position:fixed;inset:auto 0 0 0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs .in{direction:rtl;max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:end}
+nav.tabs button{background:none;color:var(--muted);border-radius:0;flex-direction:column;gap:2px;padding:8px 2px 10px;font-size:.74rem;font-weight:700;min-height:62px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--plum)}
+nav.tabs .qr{justify-self:center;width:60px;height:60px;min-height:60px;border-radius:50%;background:var(--plum);color:var(--plum-ink);margin-top:-26px;margin-bottom:8px;padding:0;box-shadow:0 4px 14px rgba(94,67,86,.3)}
+nav.tabs .qr svg{width:26px;height:26px}
+.toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:20;max-width:90vw;text-align:center}
+/* home */
+.ring{flex:none;width:92px;height:92px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.7rem;font-weight:800;line-height:1}
+.ring small{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:.66rem;opacity:.8}
+.avatar{flex:none;width:44px;height:44px;border-radius:50%;background:var(--plum-soft);color:var(--plum);display:grid;place-items:center;font-weight:800;font-size:1.1rem}
+.datebox{flex:none;width:56px;border-radius:12px;background:var(--plum-soft);color:var(--plum);text-align:center;padding:6px 0;line-height:1.2}
+.datebox b{display:block;font-size:1.35rem}
+.datebox span{font-size:.72rem}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.quick button{flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);min-height:84px;font-size:.8rem;gap:6px;padding:10px 6px;font-weight:700}
+.quick button svg{width:24px;height:24px;color:var(--plum)}
+/* welcome */
+.welcome{min-height:calc(100vh - 40px);display:flex;flex-direction:column;gap:18px;justify-content:center;padding-block:30px}
+.arch{width:170px;height:200px;margin:0 auto;border-radius:85px 85px 22px 22px;background:var(--plum-deep);display:grid;place-items:center}
+.arch .inner{width:124px;height:150px;border-radius:62px 62px 14px 14px;background:var(--pink-soft);display:grid;place-items:center}
+.brand{font-size:3rem;font-weight:800;color:var(--plum);text-align:center;line-height:1.2;margin:0}
+.stepper{display:flex;gap:6px}
+.stepper i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.stepper i.on{background:var(--plum)}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .h{font-size:.74rem;color:var(--muted);font-weight:700;padding-bottom:4px}
+.cal button{background:none;color:var(--ink);min-height:44px;padding:4px 0 8px;border-radius:12px;font-weight:500;position:relative;font-size:.95rem}
+.cal button.today{background:var(--plum);color:var(--plum-ink);font-weight:800}
+.cal button.sel{outline:2px solid var(--plum)}
+.cal button.period{background:var(--lav-soft)}
+.cal button.today.period{background:var(--plum)}
+.cal .dots{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:3px}
+.cal .dots i{width:5px;height:5px;border-radius:50%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.76rem;color:var(--muted)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}
+.ev{display:flex;gap:10px;align-items:stretch}
+.ev::before{content:"";width:4px;border-radius:4px;background:var(--c,var(--plum))}
+/* shelf */
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.counts div{border-radius:14px;padding:10px;text-align:center;background:var(--surface);border:1px solid var(--line)}
+.counts b{display:block;font-size:1.5rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.counts span{font-size:.76rem;color:var(--muted)}
+.shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.prod{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0;text-align:start;color:var(--ink);font-weight:400;cursor:pointer}
+.prod .pic{height:64px;border-radius:12px;background:var(--soft);display:grid;place-items:center;position:relative}
+.prod .pic .tag{position:absolute;top:6px;right:6px}
+.prod b{font-size:.92rem;line-height:1.35}
+.meter{height:5px;border-radius:99px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--amber)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:140px}
+.bubble{max-width:86%;padding:10px 14px;border-radius:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.bubble.me{align-self:flex-start;background:var(--plum);color:var(--plum-ink);border-bottom-right-radius:4px}
+.bubble.bot{align-self:flex-end;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.composer{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--bg);padding-block:8px}
+.composer .in{direction:rtl;max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:8px}
+/* passport */
+.qrbox{background:#fff;border-radius:18px;padding:12px;width:200px;height:200px;margin:0 auto;display:grid;place-items:center}
+.qrbox svg{width:100%;height:100%}
+.minis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.minis div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.minis span{font-size:.74rem;color:var(--muted);display:block}
+.minis b{font-size:.95rem}
+/* progress */
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo{aspect-ratio:3/4;max-width:100%;border-radius:14px;background:var(--pink-soft);position:relative;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:.85rem;text-align:center;padding:8px}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo .tag{position:absolute;top:8px;right:8px;z-index:1}
+.photo .cap{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.35);color:#fff;font-size:.72rem;padding:3px;z-index:1}
+.bars .r{display:grid;grid-template-columns:70px 1fr 48px;gap:10px;align-items:center;font-size:.86rem}
+.bars .r .b{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bars .r .b i{display:block;height:100%;background:var(--plum);border-radius:99px}
+.chartwrap svg{width:100%;height:auto;display:block}
+/* timeline */
+.tl{position:relative;display:flex;flex-direction:column;gap:12px}
+.tl .item{display:grid;grid-template-columns:22px 1fr;gap:10px}
+.tl .dot{width:14px;height:14px;border-radius:50%;background:var(--plum);margin-top:18px;justify-self:center;box-shadow:0 0 0 4px var(--plum-soft)}
+.tl .dot.self{background:var(--surface);border:2px solid var(--muted);box-shadow:none}
+/* clinics */
+.clinic{display:grid;grid-template-columns:1fr 92px;gap:12px}
+.clinic .art{border-radius:46px 46px 14px 14px;background:var(--plum-deep);height:110px;display:grid;place-items:center}
+.clinic .art i{width:34px;height:34px;border-radius:50%;background:var(--pink)}
+.clinic .art.b{background:var(--pink)} .clinic .art.b i{background:var(--surface)}
+.clinic .art.c{background:var(--plum-soft)} .clinic .art.c i{background:var(--plum-deep)}
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.docs button{flex-direction:column;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);min-height:96px;gap:4px;font-weight:700;font-size:.88rem}
+.docs button span{width:40px;height:40px;border-radius:50%;background:var(--pink-soft);color:var(--plum);display:grid;place-items:center;font-weight:800}
+.docs button[aria-pressed="true"]{border-color:var(--plum);border-width:2px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.days button{flex-direction:column;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);min-height:70px;gap:0;font-weight:500;font-size:.78rem;padding:6px 2px}
+.days button b{font-size:1.2rem}
+.days button[aria-pressed="true"],.slots button[aria-pressed="true"]{background:var(--plum);color:var(--plum-ink);border-color:var(--plum)}
+.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.slots button{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);font-weight:700;min-height:46px}
+.slots button:disabled{text-decoration:line-through;background:var(--soft)}
+.bookbar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--surface);border-top:1px solid var(--line);padding-block:10px}
+.bookbar .in{direction:rtl;max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:12px}
+/* clinic side */
+.clinicside{display:grid;grid-template-columns:230px 1fr;gap:0;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--bg);margin-top:8px}
+.side{background:var(--plum-deep);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.side .logo{font-size:1.8rem;font-weight:800;line-height:1.2}
+.side .nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-weight:700;color:rgba(255,255,255,.8)}
+.side .nav.on{background:rgba(255,255,255,.14);color:#fff}
+.side .nav svg{width:20px;height:20px}
+.cs-main{padding:20px;display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start;min-width:0}
+.cs-main>*{min-width:0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:520px}
+th,td{text-align:start;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--pink-soft);font-weight:700;color:var(--muted);font-size:.8rem}
+@media (max-width:900px){.clinicside{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;align-items:center}.side .nav:not(.on){display:none}.cs-main{grid-template-columns:1fr;padding:14px}}
+.demo{font-size:.78rem;color:var(--amber);background:var(--amber-soft);border-radius:10px;padding:6px 10px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <main id="view" class="stack"><div class="card" style="margin-top:30px"><p class="muted">جارٍ التحميل…</p></div></main>
+</div>
+
+<nav class="tabs" id="tabs" hidden aria-label="الأقسام">
+  <div class="in">
+    <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
+    <button data-go="routine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>روتيني</button>
+    <button data-go="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9zM7 7h10l1 4v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8z"/></svg>منتجاتي</button>
+    <button data-go="assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 3.3 6.5L3 20l1.5-4A8 8 0 0 1 4 12z"/></svg>المساعدة</button>
+  </div>
+</nav>
+<input type="file" id="photoCam" accept="image/*" capture="user" hidden>
+<input type="file" id="photoFile" accept="image/*" hidden>
+<input type="file" id="codeCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="codeFile" accept="image/*" hidden>
+<script>
+(function(){
+"use strict";
+/* ================= storage: on this device only ================= */
+var KEY="rawnaq.v1";
+function blank(){return {profile:null,checks:{},weekly:{},shelf:[],treatments:[],appointments:[],checkins:[],photos:[],access:[],pauses:{},clinicNotes:[],hairLog:[],privacy:{hidePhotos:false,anon:false},occasion:null,chat:[],known:{},amTime:"06:30",pmTime:"22:00"}}
+var mem=null;
+function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s),b=blank();for(var k in b)if(!(k in o))o[k]=b[k];return o}}catch(e){}return mem||blank()}
+var S=load();
+var storageOK=(function(){try{localStorage.setItem("rq.t","1");localStorage.removeItem("rq.t");return true}catch(e){return false}})();
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(S.photos.length>1){S.photos.splice(1,1);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e2){}}toast("المساحة على الجهاز ممتلئة، حذفنا أقدم صورة")}}
+
+/* ================= helpers ================= */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pad(n){return (n<10?"0":"")+n}
+function dkey(d){d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parseD(s){var p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function diffDays(a,b){return Math.round((parseD(dkey(b))-parseD(dkey(a)))/864e5)}
+var DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function fmt(d){d=typeof d==="string"?parseD(d):d;return d.getDate()+" "+MONTHS[d.getMonth()]}
+function fmtLong(d){d=typeof d==="string"?parseD(d):d;return DAYS[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]}
+function time12(t){if(!t)return "";var p=t.split(":"),h=+p[0];return (h%12||12)+":"+p[1]+(h<12?" ص":" م")}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function has(arr,v){return (arr||[]).indexOf(v)>-1}
+function hasAny(arr,vals){for(var i=0;i<vals.length;i++)if(has(arr,vals[i]))return true;return false}
+function toast(m){var t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+function lbl(list,id){for(var i=0;i<list.length;i++)if(list[i][0]===id)return list[i][1];return id||""}
+function initial(n){return (n||"ر").trim().charAt(0)}
+var ICON={
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+ fwd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+ shelf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9zM7 7h10l1 4v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8z"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>',
+ log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 3.3 6.5L3 20l1.5-4A8 8 0 0 1 4 12z"/></svg>',
+ hair:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 4c-2 4 2 6 0 10s2 6 0 6M12 4c-2 4 2 6 0 10s2 6 0 6M17 4c-2 4 2 6 0 10s2 6 0 6"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>',
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+ sparkle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>',
+ bottle:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v3h-4zM8 5h8l1 4v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"/><path d="M8 12h8"/></svg>',
+ flower:'<svg viewBox="0 0 60 60" width="84" height="84"><g fill="var(--pink)" stroke="var(--plum-deep)" stroke-width="1.6"><ellipse cx="30" cy="16" rx="7" ry="12"/><ellipse cx="30" cy="16" rx="7" ry="12" transform="rotate(60 30 30)"/><ellipse cx="30" cy="16" rx="7" ry="12" transform="rotate(120 30 30)"/><ellipse cx="30" cy="16" rx="7" ry="12" transform="rotate(180 30 30)"/><ellipse cx="30" cy="16" rx="7" ry="12" transform="rotate(240 30 30)"/><ellipse cx="30" cy="16" rx="7" ry="12" transform="rotate(300 30 30)"/></g><circle cx="30" cy="30" r="5" fill="var(--plum-deep)"/></svg>'
+};
+function topbar(title,opts){opts=opts||{};
+  return '<header class="topbar">'+(opts.back!==false?'<button class="iconbtn" data-back aria-label="رجوع">'+ICON.back+'</button>':'')+'<h1>'+title+(opts.sub?'<div class="sub">'+opts.sub+'</div>':'')+'</h1>'+(opts.right||'')+'</header>';}
+
+/* ================= reference data ================= */
+var CITIES=["مسقط","السيب","بوشر","مطرح","العامرات","الخوض","قريات","صحار","صلالة","نزوى","صور","البريمي","عبري","الرستاق","بركاء","المصنعة","السويق","إبراء","بهلا","سمائل","خصب","الدقم","مدينة أخرى"];
+var AGES=["أقل من 18","18–24","25–34","35–44","45 وأكثر"];
+var SKIN=[["oily","دهنية","تلمع خلال اليوم ومسامها واضحة"],["dry","جافة","تشدّ بعد الغسول وقد تتقشر"],["combo","مختلطة","دهنية في منطقة T وجافة في الخدين"],["normal","عادية","لا تسبب لكِ مشكلات كثيرة"],["sensitive","حساسة","تحمرّ أو تتهيج مع كثير من المنتجات"]];
+var CONCERNS=[["acne","حبوب"],["marks","آثار حبوب"],["pigment","تصبغات وكلف"],["dark","هالات سوداء"],["dull","بهتان"],["pores","مسام واسعة"],["tan","اسمرار من الشمس"],["dryness","جفاف"]];
+var SENS=[["fragrance","العطور"],["nickel","النيكل"],["alcohol","الكحول"],["lanolin","اللانولين"],["nuts","زيوت المكسرات"],["none","لا أعرف عن حساسية"]];
+var HAIR=[["straight","ناعم","مسترسل ويصبح دهنياً بسرعة"],["wavy","مموّج","به تموج خفيف"],["curly","مجعّد","تجعيد واضح ويحتاج إلى ترطيب"],["coily","كثيف التجعيد","تجعيد كثيف وجاف"]];
+var HAIR_ISSUES=[["fall","تساقط"],["dandruff","قشرة"],["frizz","انتفاش من الرطوبة"],["dryhair","أطراف جافة"],["oilyscalp","فروة دهنية"],["dyed","مصبوغ"],["henna","أستخدم الحناء"]];
+var INTERESTS=[["facial","تنظيف بشرة"],["laser","ليزر إزالة الشعر"],["peel","تقشير كيميائي"],["acneTx","علاج الحبوب وآثارها"],["pigmentTx","علاج التصبغات"],["inject","حقن وفيلر"],["hairTx","علاج تساقط الشعر"],["derm","استشارة طبيبة جلدية"]];
+var ACTIVES=[["retinol","ريتينول"],["aha","أحماض AHA"],["bha","أحماض BHA"],["vitc","فيتامين C"],["niacin","نياسيناميد"],["benzoyl","بنزويل بيروكسايد"]];
+var CATS=[["skin","بشرة"],["hair","شعر"],["makeup","مكياج"]];
+var WHEN=[["am","صباحاً"],["pm","مساءً"],["both","صباحاً ومساءً"],["weekly","أسبوعياً"],["none","عند الحاجة"]];
+
+/* Suggestions: brands commonly sold in Omani pharmacies. Prices are rough OMR estimates for the trial. */
+var PRODUCTS=[
+ {n:"غسول سيرافي الرغوي",b:"CeraVe Foaming Cleanser",step:"cleanser",cat:"skin",p:"٧–٩",skin:["oily","combo","normal"],con:["acne","pores"],act:["niacin"],why:"ينظف الدهون دون أن يسبب شدّ البشرة"},
+ {n:"غسول سيرافي المرطب",b:"CeraVe Hydrating Cleanser",step:"cleanser",cat:"skin",p:"٧–٩",skin:["dry","normal","sensitive"],con:["dryness"],act:[],why:"لطيف ويحافظ على حاجز البشرة"},
+ {n:"غسول سيتافيل اللطيف",b:"Cetaphil Gentle Cleanser",step:"cleanser",cat:"skin",p:"٥–٧",skin:["sensitive","dry","normal"],con:[],act:[],why:"خيار آمن للبشرة الحساسة"},
+ {n:"ماء بيوديرما ميسيلار",b:"Bioderma Sensibio H2O",step:"remover",cat:"skin",p:"٦–٨",skin:["sensitive","dry","normal","combo","oily"],con:[],act:[],why:"يزيل المكياج والواقي قبل الغسول"},
+ {n:"سيروم نياسيناميد ١٠٪",b:"The Ordinary Niacinamide 10%",step:"serum",cat:"skin",p:"٤–٦",skin:["oily","combo","normal"],con:["acne","marks","pores","pigment"],act:["niacin"],why:"يخفف الدهون والآثار ويصغّر مظهر المسام"},
+ {n:"سيروم هيالورونيك",b:"The Ordinary Hyaluronic Acid 2% + B5",step:"serum",cat:"skin",p:"٤–٦",skin:["dry","normal","combo","sensitive"],con:["dryness","dull"],act:[],why:"ترطيب خفيف يناسب الجو الحار"},
+ {n:"سيروم فيتامين C",b:"La Roche-Posay Pure Vitamin C10",step:"serum",cat:"skin",p:"١٦–٢٠",skin:["normal","combo","oily","dry"],con:["dull","pigment","tan"],act:["vitc"],why:"نضارة وحماية إضافية من أثر الشمس"},
+ {n:"مقشر BHA ٢٪",b:"Paula's Choice 2% BHA",step:"exfoliant",cat:"skin",p:"١٢–١٥",skin:["oily","combo"],con:["acne","pores"],act:["bha"],why:"مقشر للرؤوس السوداء، مرتين في الأسبوع"},
+ {n:"جل هايدرو بوست",b:"Neutrogena Hydro Boost Gel",step:"moisturizer",cat:"skin",p:"٦–٨",skin:["oily","combo","normal"],con:["dryness","dull"],act:[],why:"جل خفيف لا يُثقل البشرة في الرطوبة"},
+ {n:"كريم سيرافي المرطب",b:"CeraVe Moisturising Cream",step:"moisturizer",cat:"skin",p:"٨–١١",skin:["dry","sensitive"],con:["dryness"],act:[],why:"للجفاف، خاصة مع المكيفات"},
+ {n:"سيكابلاست B5",b:"La Roche-Posay Cicaplast B5",step:"moisturizer",cat:"skin",p:"٥–٧",skin:["sensitive","dry","normal","combo","oily"],con:[],act:[],why:"يهدّئ التهيج، ومناسب بعد جلسات التقشير"},
+ {n:"واقي أنثيليوس SPF50+",b:"La Roche-Posay Anthelios UVMune 400",step:"spf",cat:"skin",p:"١٠–١٣",skin:["sensitive","dry","normal","combo","oily"],con:["pigment","tan","marks"],act:[],why:"حماية عالية تتحمل الحر والعرق"},
+ {n:"واقي يوسيرين للبشرة الدهنية",b:"Eucerin Oil Control SPF50+",step:"spf",cat:"skin",p:"٩–١٢",skin:["oily","combo"],con:["acne","pores"],act:[],why:"لمسة جافة دون لمعان"},
+ {n:"شامبو فيشي ديركوس للقشرة",b:"Vichy Dercos Anti-Dandruff",step:"shampoo",cat:"hair",p:"٧–٩",hair:["dandruff","oilyscalp"],act:[],why:"للقشرة والحكة"},
+ {n:"فيشي ديركوس أميناكسيل",b:"Vichy Dercos Aminexil",step:"hairtx",cat:"hair",p:"١٨–٢٤",hair:["fall"],act:[],why:"يدعم الشعر الضعيف والمتساقط"},
+ {n:"زيت أرغان أو جوز الهند",b:"Argan / Coconut oil",step:"oil",cat:"hair",p:"٢–٦",hair:["dryhair","frizz","henna"],act:[],why:"حمّام زيت قبل الغسل، عادة معروفة لدينا"},
+ {n:"كريم مضاد للانتفاش",b:"Leave-in anti-frizz cream",step:"leavein",cat:"hair",p:"٣–٧",hair:["frizz","dryhair","dyed"],act:[],why:"يثبت الشعر في الرطوبة العالية"}
+];
+var STEP_NAMES={remover:"مزيل مكياج",cleanser:"غسول",toner:"تونر",serum:"سيروم",exfoliant:"مقشر",moisturizer:"مرطب",spf:"واقي شمس",eye:"كريم عين",shampoo:"شامبو",oil:"زيت شعر",mask:"ماسك",leavein:"كريم شعر",hairtx:"علاج شعر",makeup:"مكياج",other:"أخرى"};
+
+/* Demo clinics for the trial: fictional, clearly labelled as examples. */
+var CLINICS=[
+ {id:"lujain",name:"عيادة لُجين للجلدية",area:"الخوير",km:3.2,rate:4.8,n:126,women:true,today:false,tags:["طبيبات فقط","يقرأ الجواز"],services:["laser","peel","acneTx","pigmentTx","derm","facial"],art:"",docs:[["ريم","د. ريم","أخصائية جلدية"],["هند","د. هند","طبيبة تجميل"],["مها","د. مها","أخصائية ليزر"]],desc:"طاقم نسائي بالكامل"},
+ {id:"ward",name:"مركز ورد للتجميل",area:"القرم",km:5.8,rate:4.7,n:88,women:false,today:true,tags:["ليزر","بشرة","يقرأ الجواز"],services:["laser","facial","inject","peel"],art:"b",docs:[["هند","د. هند","طبيبة تجميل"],["سارة","أ. سارة","أخصائية بشرة"]],desc:"ليزر وعناية بالبشرة"},
+ {id:"sana",name:"عيادة سنا الطبية",area:"العذيبة",km:7.1,rate:4.6,n:64,women:true,today:true,tags:["متاح اليوم","زيارات منزلية"],services:["laser","derm","hairTx"],art:"c",docs:[["مها","أ. مها","أخصائية ليزر"],["نوال","د. نوال","طبيبة عامة"]],desc:"زيارات منزلية متاحة"},
+ {id:"jasmine",name:"عيادة الياسمين للشعر",area:"الموالح",km:9.4,rate:4.5,n:41,women:true,today:false,tags:["شعر","طبيبات فقط"],services:["hairTx","derm"],art:"",docs:[["أسماء","د. أسماء","أخصائية شعر"]],desc:"متخصصة في تساقط الشعر"}
+];
+var SERVICES={laser:["ليزر إزالة الشعر","جلسة ليزر",30],peel:["تقشير كيميائي","جلسة تقشير كيميائي",45],facial:["تنظيف بشرة","تنظيف بشرة عميق",60],acneTx:["علاج حبوب","جلسة علاج حبوب",40],pigmentTx:["علاج تصبغات","جلسة علاج تصبغات",40],inject:["حقن وفيلر","استشارة حقن",30],derm:["استشارة جلدية","استشارة طبيبة جلدية",20],hairTx:["علاج تساقط الشعر","جلسة علاج شعر",45]};
+var TX_TYPES=[["inject","حقن"],["laser","ليزر"],["peel","تقشير"],["consult","استشارات"],["other","أخرى"]];
+
+/* ================= routine engine ================= */
+function shelfFor(step,when){
+  var list=S.shelf.filter(function(p){return p.status!=="paused"&&p.step===step&&(!when||p.when===when||p.when==="both"||(when==="pm"&&p.when==="weekly"))});
+  return list[0]||null;
+}
+function pausedUntil(key){var u=S.pauses[key];if(u&&diffDays(new Date(),parseD(u))>=0)return u;return null}
+function activePaused(act){return pausedUntil("act-"+act)}
+function routine(){
+  var p=S.profile,c=p.concerns||[],s=p.skin,R=p.ramadan,am=[],pm=[];
+  function st(list,o){var prod=shelfFor(o.key,o.when);if(prod&&prod.act&&prod.act.some(function(a){return activePaused(a)}))o.paused=activePaused(prod.act.filter(function(a){return activePaused(a)})[0]);
+    if(pausedUntil(o.key))o.paused=pausedUntil(o.key);o.prod=o.prod||prod;list.push(o)}
+  st(am,{id:"am-clean",key:"cleanser",when:"am",t:"غسول لطيف",d:s==="dry"||s==="sensitive"?"بماء فاتر وغسول لطيف، أو بالماء فقط إذا كانت جافة جداً":"بماء فاتر، لمدة دقيقة"});
+  if(shelfFor("toner","am"))st(am,{id:"am-toner",key:"toner",when:"am",t:"تونر مرطب",d:"بدون كحول، بالكفين لا بالقطن"});
+  if(hasAny(c,["pigment","tan","dull"]))st(am,{id:"am-serum",key:"serum",when:"am",t:"سيروم فيتامين C",d:"٣ قطرات على بشرة جافة"});
+  else if(s==="dry"||has(c,"dryness"))st(am,{id:"am-serum",key:"serum",when:"am",t:"سيروم ترطيب",d:"هيالورونيك على بشرة رطبة قليلاً"});
+  else if(hasAny(c,["acne","marks","pores"]))st(am,{id:"am-serum",key:"serum",when:"am",t:"سيروم نياسيناميد",d:"قطرتان أو ثلاث"});
+  var mNote=S.clinicNotes.filter(function(n){return n.repair&&diffDays(new Date(),parseD(n.until))>=0})[0];
+  st(am,{id:"am-moist",key:"moisturizer",when:"am",t:mNote?"مرطب مرمّم":(s==="oily"||s==="combo"?"مرطب جل خفيف":"مرطب"),d:s==="oily"||s==="combo"?"يناسب الرطوبة العالية":"المكيف يجفف البشرة، فلا تتركيه",tag:mNote?["معدّل من "+mNote.by,"pink"]:null});
+  st(am,{id:"am-spf",key:"spf",when:"am",t:"واقي شمس SPF 50",d:"آخر خطوة دائماً، بمقدار إصبعين للوجه والرقبة",tag:R?null:["جدديه كل ساعتين خارج المنزل","plum"]});
+  st(pm,{id:"pm-remove",key:"remover",when:"pm",t:"إزالة المكياج والواقي",d:"ماء ميسيلار أو زيت منظف"});
+  st(pm,{id:"pm-clean",key:"cleanser",when:"pm",t:"غسول لطيف",d:"غسلة ثانية لتنظيف المسام"});
+  if(hasAny(c,["acne","marks","pores"]))st(pm,{id:"pm-treat",key:"serum",when:"pm",t:"علاج الحبوب",d:s==="sensitive"?"نياسيناميد فقط، وتجنبي الأحماض القوية":"نياسيناميد كل ليلة"});
+  else if(hasAny(c,["pigment","tan"]))st(pm,{id:"pm-treat",key:"serum",when:"pm",t:"علاج التصبغات",d:"لا تجمعيه مع المقشر في الليلة نفسها"});
+  var ret=S.shelf.filter(function(x){return x.status!=="paused"&&has(x.act,"retinol")})[0];
+  if(ret)st(pm,{id:"pm-ret",key:"retinol",when:"pm",t:"ريتينول",d:"بحجم حبة البازلاء، ٣ ليالٍ في الأسبوع",prod:ret,paused:activePaused("retinol")});
+  var ex=weekly().filter(function(w){return w.id==="w-exf"})[0];
+  if(ex&&dueInfo(ex).due)st(pm,{id:"pm-exf",key:"exfoliant",when:"pm",t:"مقشر (يوم التقشير)",d:"ثم مرطب، ولا تقشري بشرة محمرة",paused:pausedUntil("exfoliant")||activePaused("aha")||activePaused("bha")});
+  if(has(c,"dark"))st(pm,{id:"pm-eye",key:"eye",when:"pm",t:"كريم العين",d:"بطرف البنصر وبلطف"});
+  st(pm,{id:"pm-moist",key:"moisturizer",when:"pm",t:mNote?"مرطب مرمّم":"مرطب الليل",d:"طبقة أثقل قليلاً من الصباح",tag:mNote?["معدّل من "+mNote.by,"pink"]:null});
+  am.forEach(function(x){if(x.prod&&!x.prodName)x.prodName=x.prod.name});pm.forEach(function(x){if(x.prod)x.prodName=x.prod.name});
+  return {am:am,pm:pm};
+}
+function weekly(){
+  var p=S.profile,s=p.skin,h=p.hairIssues||[],ht=p.hair,w=[];
+  w.push({id:"w-exf",area:"skin",t:"تقشير الوجه",every:s==="sensitive"?7:(s==="oily"||s==="combo"?3:4),d:"مقشر BHA أو AHA مساءً ثم مرطب"});
+  w.push({id:"w-mask",area:"skin",t:"ماسك للوجه",every:7,d:s==="oily"?"ماسك طين لمنطقة T":"ماسك ترطيب"});
+  w.push({id:"w-pillow",area:"skin",t:"تغيير غطاء الوسادة",every:4,d:"يقلل الحبوب والدهون"});
+  w.push({id:"w-wash",area:"hair",letter:"غ",t:"غسل الشعر",every:(ht==="straight"||has(h,"oilyscalp"))?2:(ht==="coily"?5:3),d:"الشامبو على الفروة، والبلسم على الأطراف فقط"});
+  w.push({id:"w-oil",area:"hair",letter:"ز",t:"حمّام زيت للأطراف",every:7,d:"قبل الغسل بساعة كاملة"});
+  if(hasAny(h,["dryhair","dyed","frizz","henna"])||ht==="curly"||ht==="coily")w.push({id:"w-hmask",area:"hair",letter:"م",t:"ماسك للشعر",every:7,d:"بعد الشامبو، اتركيه ١٠ دقائق"});
+  return w;
+}
+function nextDue(it){var last=S.weekly[it.id];if(!last)return new Date();return addDays(parseD(last),it.every)}
+function dueInfo(it){var left=diffDays(new Date(),nextDue(it));if(left<=0)return {due:true,left:left,label:left<0?"متأخرة "+(-left)+" يوم":"مستحقة اليوم"};return {due:false,left:left,label:left===1?"غداً":"بعد "+left+" أيام"}}
+function isDueOn(it,date){var nd=nextDue(it),d=diffDays(nd,date);if(d<0)return false;return d%it.every===0}
+function seedWeekly(){weekly().forEach(function(it,i){if(!S.weekly[it.id])S.weekly[it.id]=dkey(addDays(new Date(),-(it.every-Math.min(i%3,it.every-1))))})}
+function dayPct(k){var r=routine(),all=r.am.concat(r.pm).filter(function(x){return !x.paused}),c=S.checks[k]||[],n=0;all.forEach(function(t){if(has(c,t.id))n++});return all.length?n/all.length:0}
+function streak(){var n=0,d=new Date();if(dayPct(dkey(d))<0.5)d=addDays(d,-1);for(var i=0;i<400;i++){if(dayPct(dkey(d))>=0.5){n++;d=addDays(d,-1)}else break}return n}
+function score(c){if(!c)return null;return Math.round((c.pig+c.hyd+c.calm+c.pores)/4)}
+function lastCheckin(){return S.checkins.length?S.checkins[S.checkins.length-1]:null}
+function scoreLabel(v){return v>=80?"نضارة ممتازة":v>=65?"بشرة جيدة":v>=50?"تحتاج اهتماماً بسيطاً":"تحتاج عناية أكثر"}
+function climate(){var m=new Date().getMonth();
+  if(m>=4&&m<=8)return {t:"الحر والرطوبة في ذروتهما هذه الأيام.",tip:"استخدمي مرطباً جل خفيفاً، وجددي الواقي كل ساعتين، واحملي مناديل ماصة للدهون."};
+  if(m===3||m===9||m===10)return {t:"الجو دافئ والرطوبة متوسطة.",tip:"الواقي يومياً حتى مع الغيوم، وخففي المرطب الثقيل في النهار."};
+  return {t:"الجو معتدل وجاف نسبياً، والمكيف أقل.",tip:"بشرتك قد تجف أكثر هذه الأيام، فزيدي الترطيب مساءً واستخدمي مرطب شفاه."};
+}
+
+/* ================= router ================= */
+var stack=[],route={name:"home"};
+function go(name,params,replace){if(!replace&&route)stack.push(route);route={name:name,params:params||{}};render();window.scrollTo(0,0)}
+function back(){route=stack.pop()||{name:"home",params:{}};render();window.scrollTo(0,0)}
+var NAVMAP={home:"home",routine:"routine",hair:"routine",calendar:"home",shelf:"shelf",clinics:"clinics",clinic:"clinics",assistant:"assistant",progress:"routine",treatments:"home",privacy:"home",me:"home",addProduct:"shelf",product:"shelf",occasion:"home",feedback:"home",checkin:"routine",addTx:"home",clinicView:"clinics"};
+var V={};
+function render(){
+  var app=$("#app");app.classList.toggle("wide",route.name==="clinicView");
+  if(!S.profile&&route.name!=="privacy"){$("#tabs").hidden=true;(route.name==="onboard"?V.onboard:V.welcome)();return}
+  $("#tabs").hidden=!S.profile||route.name==="clinicView"||route.name==="onboard"||route.name==="welcome";
+  var cur=NAVMAP[route.name]||"home";
+  $$("#tabs button").forEach(function(b){if(b.dataset.go===cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  (V[route.name]||V.home)(route.params||{});
+}
+
+/* ================= welcome & onboarding ================= */
+V.welcome=function(){
+  $("#view").innerHTML='<div class="welcome"><div class="arch"><div class="inner">'+ICON.flower+'</div></div>'+
+  '<h1 class="brand">رَوْنَق</h1><p class="muted" style="text-align:center;max-width:30ch;margin:-8px auto 0">ملفك الجمالي كاملاً في مكان واحد: روتينك، ومنتجاتك، وعلاجاتك.</p>'+
+  '<div class="chips" style="justify-content:center"><span class="chip">روتين يومي ذكي</span><span class="chip">سجل علاجاتك</span><span class="chip">رف منتجاتك</span></div>'+
+  '<div class="stack tight" style="margin-top:10px"><button data-act="start">ابدئي رحلتك</button><button class="ghost" data-act="restore-open">لديّ نسخة من ملفي</button></div>'+
+  '<div id="restore" hidden class="card stack tight"><label class="field" for="restore-text">الصقي هنا نص النسخة الاحتياطية<textarea id="restore-text" dir="ltr"></textarea></label><button data-act="restore">استعادة الملف</button></div>'+
+  '<p class="xs muted" style="text-align:center">🔒 بياناتك محفوظة على هاتفك فقط في هذه النسخة التجريبية. <button class="text xs" data-go="privacy">التفاصيل</button></p></div>';
+};
+var ob={step:0,d:{concerns:[],sens:[],hairIssues:[],interests:[]}};
+function chipGroup(name,list,sel,type){return '<div class="chips">'+list.map(function(o){var ck=type==="radio"?sel===o[0]:has(sel,o[0]);return '<label class="chip"><input type="'+(type||"checkbox")+'" name="'+name+'" value="'+o[0]+'"'+(ck?" checked":"")+'>'+esc(o[1])+'</label>'}).join("")+'</div>'}
+function optGroup(name,list,sel){return '<div class="opts">'+list.map(function(o){return '<label class="chip"><input type="radio" name="'+name+'" value="'+o[0]+'"'+(sel===o[0]?" checked":"")+'><b>'+esc(o[1])+'</b><small>'+esc(o[2])+'</small></label>'}).join("")+'</div>'}
+V.onboard=function(){
+  var d=ob.d,st=ob.step,N=5,h='<div class="stack" style="padding-top:20px"><div class="stepper">';for(var i=0;i<N;i++)h+='<i class="'+(i<=st?"on":"")+'"></i>';h+='</div>';
+  if(st===0){h+='<h2>أهلاً بكِ في رونق</h2><p class="muted">نتعرف عليكِ في خمس خطوات قصيرة لنرتب لكِ روتيناً يناسبك ويناسب أجواء عُمان.</p>'+
+    '<div class="card stack"><label class="field" for="f-name">بماذا نناديكِ؟<input type="text" id="f-name" maxlength="30" placeholder="اسمك أو لقبك" value="'+esc(d.name||"")+'"></label>'+
+    '<label class="field" for="f-age">العمر<select id="f-age"><option value="">اختاري</option>'+AGES.map(function(a){return '<option'+(d.age===a?" selected":"")+'>'+a+'</option>'}).join("")+'</select></label>'+
+    '<label class="field" for="f-city">المدينة<select id="f-city"><option value="">اختاري المدينة</option>'+CITIES.map(function(a){return '<option'+(d.city===a?" selected":"")+'>'+a+'</option>'}).join("")+'</select></label></div>';}
+  else if(st===1){h+='<h2>بشرتك</h2><div class="card stack"><h3>نوع البشرة</h3>'+optGroup("skin",SKIN,d.skin)+'</div><div class="card stack"><h3>ما الذي يزعجك؟ <span class="muted small">(كل ما ينطبق)</span></h3>'+chipGroup("concerns",CONCERNS,d.concerns)+'</div>';}
+  else if(st===2){h+='<h2>الحساسية</h2><p class="muted">تظهر في جوازك الجمالي لتراها العيادة، وننبهك إذا كان منتج على رفّك يحتوي عليها.</p><div class="card stack">'+chipGroup("sens",SENS,d.sens)+'</div>';}
+  else if(st===3){h+='<h2>شعرك</h2><div class="card stack"><h3>نوع الشعر</h3>'+optGroup("hair",HAIR,d.hair)+'</div><div class="card stack"><h3>ملف شعرك</h3>'+chipGroup("hairIssues",HAIR_ISSUES,d.hairIssues)+'</div>';}
+  else {h+='<h2>اهتماماتك</h2><div class="card stack"><h3>خدمات تفكرين فيها</h3>'+chipGroup("interests",INTERESTS,d.interests)+'</div>'+
+    '<div class="card stack"><label class="switch" for="f-consent"><span><b>موافقة على عروض العيادات</b><br><span class="small muted">قد نرسل لكِ عروضاً من عيادات في مدينتك عند إضافتها. اختيارية، ويمكنك إلغاؤها في أي وقت.</span></span><input type="checkbox" id="f-consent"'+(d.consent?" checked":"")+'></label>'+
+    '<label class="switch" for="f-cycle"><span><b>إظهار الدورة المتوقعة في التقويم</b><br><span class="small muted">اختياري. يساعد على توقع الحبوب الهرمونية.</span></span><input type="checkbox" id="f-cycle"'+(d.cycleOn?" checked":"")+'></label>'+
+    '<div id="cycle-f" class="row"'+(d.cycleOn?"":" hidden")+'><label class="field grow" for="f-clast">بداية آخر دورة<input type="date" id="f-clast" value="'+esc(d.cLast||"")+'"></label><label class="field" style="width:110px" for="f-clen">طولها (يوم)<input type="number" id="f-clen" min="20" max="40" value="'+(d.cLen||28)+'"></label></div></div>'+
+    '<p class="xs muted">بالضغط على «ابدئي» توافقين على <button class="text xs" data-go="privacy">سياسة الخصوصية</button>. رونق يقترح روتيناً عاماً ولا يشخّص الحالات الجلدية.</p>';}
+  h+='<p id="ob-err" class="small" style="color:var(--red)" role="alert"></p><div class="row between">'+(st>0?'<button class="soft" data-act="ob-back">رجوع</button>':'<span></span>')+'<button data-act="ob-next">'+(st<N-1?"التالي":"ابدئي")+'</button></div></div>';
+  $("#view").innerHTML=h;
+};
+function obCollect(){var d=ob.d,st=ob.step,v=function(n){return $$('input[name='+n+']:checked').map(function(i){return i.value})};
+  if(st===0){d.name=$("#f-name").value.trim();d.age=$("#f-age").value;d.city=$("#f-city").value;if(!d.name||!d.city)return "اكتبي اسمك واختاري مدينتك للمتابعة"}
+  if(st===1){var s=$('input[name=skin]:checked');d.skin=s?s.value:"";d.concerns=v("concerns");if(!d.skin)return "اختاري نوع بشرتك"}
+  if(st===2){d.sens=v("sens").filter(function(x){return x!=="none"})}
+  if(st===3){var h=$('input[name=hair]:checked');d.hair=h?h.value:"";d.hairIssues=v("hairIssues");if(!d.hair)return "اختاري نوع شعرك"}
+  if(st===4){d.interests=v("interests");d.consent=$("#f-consent").checked;d.cycleOn=$("#f-cycle").checked;d.cLast=$("#f-clast").value;d.cLen=+$("#f-clen").value||28}
+  return ""}
+function obFinish(){var d=ob.d,prev=S.profile||{};
+  S.profile={name:d.name,age:d.age,city:d.city,skin:d.skin,concerns:d.concerns,sens:d.sens,hair:d.hair,hairIssues:d.hairIssues,interests:d.interests,consent:!!d.consent,consentAt:d.consent!==prev.consent?new Date().toISOString():prev.consentAt||null,ramadan:!!prev.ramadan,cycle:d.cycleOn&&d.cLast?{last:d.cLast,len:d.cLen}:null,createdAt:prev.createdAt||new Date().toISOString()};
+  seedWeekly();save();var editing=ob.editing;ob={step:0,d:{concerns:[],sens:[],hairIssues:[],interests:[]}};stack=[];route={name:editing?"me":"home",params:{}};toast(editing?"تم حفظ ملفك":"روتينك جاهز 🌸");render()}
+
+/* ================= home ================= */
+V.home=function(){
+  var p=S.profile,r=routine(),k=dkey(),c=S.checks[k]||[],hr=new Date().getHours(),R=p.ramadan;
+  var greet=hr<12?"صباح الخير":"مساء الخير",cl=climate(),lc=lastCheckin(),sc=score(lc);
+  var list=(hr<15?r.am:r.pm).filter(function(x){return !x.paused}),done=list.filter(function(x){return has(c,x.id)}).length;
+  var appt=upcoming()[0];
+  var h='<header class="topbar"><button class="avatar" data-go="me" aria-label="ملفي" style="padding:0;min-height:44px;border:0">'+esc(initial(p.name))+'</button><h1 style="color:var(--ink)"><div class="sub">'+greet+'</div>'+esc(p.name)+'</h1>'+(R?'<span class="tag amber">🌙 وضع رمضان</span>':'')+'</header>';
+  var C=2*Math.PI*40,off=sc==null?C:C*(1-sc/100);
+  h+='<div class="card hero row" style="flex-wrap:nowrap"><div class="ring"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7"/><circle cx="46" cy="46" r="40" fill="none" stroke="var(--pink)" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><b>'+(sc==null?"؟":sc)+'</b>'+(sc==null?'':'<small>من 100</small>')+'</div>'+
+    '<div class="grow stack tight"><span class="xs muted">حالة بشرتك</span><h2 style="color:#fff">'+(sc==null?"قيّمي بشرتك":scoreLabel(sc)+" ✦")+'</h2><p class="small muted">'+(sc==null?"تقييم أسبوعي سريع يظهر لكِ تقدمك مع الوقت.":esc(cl.t)+" "+(lc?"آخر تقييم: "+fmt(lc.date):""))+'</p>'+
+    '<button class="sm" style="background:rgba(255,255,255,.16);color:#fff;align-self:flex-start" data-go="'+(sc==null?"checkin":"progress")+'">'+(sc==null?"ابدئي التقييم":"تقدّم بشرتي")+'</button></div></div>';
+  h+='<div class="card stack"><div class="row between"><h3>'+(hr<15?(R?"روتين السحور":"روتين الصباح"):(R?"روتين ما بعد الإفطار":"روتين المساء"))+'</h3><button class="text small" data-go="routine" data-tab="'+(hr<15?"am":"pm")+'">'+done+' من '+list.length+' · عرض الكل</button></div><div class="progress"><i style="width:'+(list.length?done/list.length*100:0)+'%"></i></div>'+
+    '<div class="divide">'+list.slice(0,3).map(function(x){var on=has(c,x.id);return '<label class="row" style="padding:10px 0;flex-wrap:nowrap" for="h-'+x.id+'"><input class="check" type="checkbox" id="h-'+x.id+'" data-task="'+x.id+'"'+(on?" checked":"")+'><span class="grow" style="'+(on?"text-decoration:line-through;color:var(--muted)":"font-weight:700")+'">'+esc(x.t)+'</span>'+(!on&&x.key==="spf"?'<span class="tag pink">الآن</span>':'')+'</label>'}).join("")+'</div></div>';
+  if(appt){var cdef=clinicById(appt.clinic);h+='<button class="card row" style="color:var(--ink);font-weight:400;text-align:start;flex-wrap:nowrap" data-go="calendar" data-date="'+appt.date+'"><span class="datebox"><span>'+DAYS[parseD(appt.date).getDay()]+'</span><b>'+parseD(appt.date).getDate()+'</b></span><span class="grow"><span class="xs muted">موعدك القادم · '+time12(appt.time)+'</span><br><b>'+esc(appt.title)+'</b><br><span class="small muted">'+esc(cdef?cdef.name:appt.place||"")+(appt.doctor?" · "+esc(appt.doctor):"")+'</span></span><span class="iconbtn" style="display:grid;place-items:center">'+ICON.fwd+'</span></button>'}
+  h+='<div class="card pink stack tight"><span class="row small" style="color:var(--red);font-weight:700">'+ICON.sparkle.replace('<svg','<svg width="18" height="18"')+' نصيحة رونق</span><p>'+esc(dailyTip())+'</p></div>';
+  var alerts=shelfAlerts();if(alerts.length)h+='<button class="card amber row" style="color:var(--ink);font-weight:400;text-align:start;flex-wrap:nowrap" data-go="shelf"><span class="grow small"><b>تنبيه من رفّك:</b> '+esc(alerts[0])+'</span>'+ICON.fwd.replace('<svg','<svg width="18" height="18"')+'</button>';
+  h+='<div class="quick">'+[["shelf","رف منتجاتي",ICON.shelf],["calendar","تقويمي",ICON.cal],["progress","تقدّم بشرتي",ICON.chart],["treatments","سجل العلاجات",ICON.log],["occasion","خطة مناسبة",ICON.star],["feedback","شاركينا رأيك",ICON.chat]].map(function(q){return '<button data-go="'+q[0]+'">'+q[2]+q[1]+'</button>'}).join("")+'</div>';
+  $("#view").innerHTML=h;
+};
+var TIPS=["في الرطوبة العالية يكون المرطب الجل أخف من الكريم.","المكيف طوال اليوم يجفف البشرة، فاستخدمي مرطباً حتى لو كانت بشرتك دهنية.","لا تجربي أكثر من منتج جديد واحد في الأسبوع، لتعرفي ما يناسبك.","الماء الحار يجفف الشعر والبشرة، فاجعليه فاتراً.","ربط الحجاب بإحكام على الشعر المبلول يسبب التقصف، فاتركيه يجف أولاً.","غيّري غطاء الوسادة مرتين في الأسبوع إذا كانت لديك حبوب.","الشمس تدخل من نوافذ السيارة والمنزل، فالواقي ضروري حتى في الداخل."];
+var TIPS_R=["في رمضان، اشربي الماء على دفعات من الإفطار إلى السحور.","قللي المقشرات في رمضان، فالبشرة تجف أكثر مع الصيام.","الأطعمة الغنية بالماء في السحور (خيار، بطيخ، لبن) تفيد بشرتك."];
+function dailyTip(){var cl=climate(),l=[cl.tip].concat(S.profile.ramadan?TIPS_R:[]).concat(TIPS);return l[new Date().getDate()%l.length]}
+
+/* ================= routine (skin) ================= */
+V.routine=function(pr){
+  var tab=pr.tab||(new Date().getHours()<15?"am":"pm"),r=routine(),list=r[tab],k=dkey(),c=S.checks[k]||[],R=S.profile.ramadan;
+  var active=list.filter(function(x){return !x.paused}),done=active.filter(function(x){return has(c,x.id)}).length;
+  var h=topbar("روتيني",{back:false,sub:fmtLong(new Date()),right:'<button class="text small" data-go="progress">تقدّم بشرتي</button>'});
+  h+='<div class="seg"><button aria-pressed="true">بشرة</button><button data-go="hair" data-replace="1">شعر</button></div>';
+  h+='<div class="seg"><button data-tab-set="am" aria-pressed="'+(tab==="am")+'">'+(R?"السحور":"صباحي")+'</button><button data-tab-set="pm" aria-pressed="'+(tab==="pm")+'">'+(R?"بعد الإفطار":"مسائي")+'</button></div>';
+  h+='<div class="row between small"><span class="muted">'+done+' من '+active.length+'</span></div><div class="progress"><i style="width:'+(active.length?done/active.length*100:0)+'%"></i></div>';
+  h+='<div class="steplist">'+list.map(function(x,i){var on=has(c,x.id);
+    return '<label class="step'+(on?" done":"")+(x.paused?" paused":"")+'" for="r-'+x.id+'"><span class="num">'+(i+1)+'</span><span class="grow"><span class="t">'+esc(x.t)+'</span><br><span class="d">'+(x.prodName?esc(x.prodName)+" · ":"")+esc(x.d)+'</span>'+
+    (x.paused?'<br><span class="tag red">موقوف حتى '+fmt(x.paused)+'</span>':(x.tag?'<br><span class="tag '+x.tag[1]+'">'+esc(x.tag[0])+'</span>':''))+'</span>'+(x.paused?'':'<input class="check" type="checkbox" id="r-'+x.id+'" data-task="'+x.id+'"'+(on?" checked":"")+'>')+'</label>'}).join("")+'</div>';
+  var notes=S.clinicNotes.filter(function(n){return diffDays(new Date(),parseD(n.until))>=-1});
+  notes.slice(-2).forEach(function(n){h+='<div class="card dashed stack tight" style="border-color:var(--pink)"><span class="small" style="color:var(--red);font-weight:700">من خطة '+esc(n.clinic)+' · '+esc(n.by)+'</span><p class="small">'+esc(n.text)+'</p></div>'});
+  var due=weekly().filter(function(w){return w.area==="skin"&&dueInfo(w).due});
+  if(due.length)h+='<div class="card amber stack tight"><h3>مستحق اليوم من خطتك الأسبوعية</h3>'+due.map(function(w){return '<div class="row between" style="flex-wrap:nowrap"><span><b>'+esc(w.t)+'</b><br><span class="xs muted">'+esc(w.d)+'</span></span><button class="sm" data-done="'+w.id+'">أنجزتها</button></div>'}).join("")+'</div>';
+  if(!S.shelf.length)h+='<div class="card stack tight"><p class="small">أضيفي منتجاتك إلى الرف لتظهر أسماؤها في كل خطوة، وننبهك إذا كان بينها تعارض.</p><button class="sm ghost" data-go="shelf">رف منتجاتي</button></div>';
+  h+='<div class="card stack"><h3>التذكير اليومي</h3><p class="small muted">لا يرسل الموقع تنبيهات بنفسه حالياً. أضيفي التذكير إلى تقويم هاتفك بضغطة.</p><div class="row"><label class="field grow" for="t-am">الصباح<input type="time" id="t-am" value="'+S.amTime+'"></label><label class="field grow" for="t-pm">المساء<input type="time" id="t-pm" value="'+S.pmTime+'"></label></div><div class="row"><a class="btn ghost sm" id="cal-am" target="_blank" rel="noopener">＋ تذكير الصباح</a><a class="btn ghost sm" id="cal-pm" target="_blank" rel="noopener">＋ تذكير المساء</a></div></div>';
+  h+='<div class="card"><label class="switch" for="f-ramadan"><span><b>وضع رمضان 🌙</b><br><span class="small muted">ينقل الروتين إلى السحور وما بعد الإفطار ويخفف الخطوات.</span></span><input type="checkbox" id="f-ramadan"'+(R?" checked":"")+'></label></div>';
+  $("#view").innerHTML=h;calLinks();
+};
+function gcal(title,details,hm,rrule){var d=dkey(addDays(new Date(),1)).replace(/-/g,""),t=(hm||"06:30").replace(":",""),e=new Date(2000,0,1,+t.slice(0,2),+t.slice(2)+15),te=pad(e.getHours())+pad(e.getMinutes());
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&details="+encodeURIComponent(details)+"&dates="+d+"T"+t+"00/"+d+"T"+te+"00&ctz=Asia/Muscat"+(rrule?"&recur="+encodeURIComponent("RRULE:"+rrule):"")}
+function calLinks(){var a=$("#cal-am");if(!a)return;var r=routine();a.href=gcal("رونق: روتين الصباح",r.am.map(function(x){return "• "+x.t}).join("\n"),$("#t-am").value,"FREQ=DAILY");$("#cal-pm").href=gcal("رونق: روتين المساء",r.pm.map(function(x){return "• "+x.t}).join("\n"),$("#t-pm").value,"FREQ=DAILY")}
+
+/* ================= hair ================= */
+V.hair=function(){
+  var p=S.profile,w=weekly().filter(function(x){return x.area==="hair"}),today=new Date(),sun=addDays(today,-today.getDay());
+  var h=topbar("روتين الشعر",{back:false,right:'<span></span>'});
+  h+='<div class="seg"><button data-go="routine" data-replace="1">بشرة</button><button aria-pressed="true">شعر</button></div>';
+  h+='<div class="card hero row" style="flex-wrap:nowrap"><span style="opacity:.8">'+ICON.hair.replace('<svg','<svg width="34" height="34"')+'</span><div class="grow stack tight"><span class="xs muted">ملف شعرك</span><div class="chips">'+[lbl(HAIR,p.hair)].concat((p.hairIssues||[]).map(function(x){return lbl(HAIR_ISSUES,x)})).map(function(t){return '<span class="tag" style="background:rgba(255,255,255,.15);color:#fff">'+esc(t)+'</span>'}).join("")+'</div></div></div>';
+  h+='<div class="label">خطة الأسبوع</div><div class="cal" style="gap:6px">';
+  for(var i=0;i<7;i++){var d=addDays(sun,i),letters=w.filter(function(x){return isDueOn(x,d)}).map(function(x){return x.letter}).join(" ");
+    h+='<div style="border:1px solid var(--line);border-radius:12px;padding:6px 0;'+(dkey(d)===dkey()?'background:var(--plum);color:var(--plum-ink);border-color:var(--plum)':'background:var(--surface)')+'"><div class="xs">'+DAYS[i]+'</div><div style="font-weight:800;min-height:24px">'+(letters||"·")+'</div></div>'}
+  h+='</div><p class="xs muted">غ = غسل · ز = زيت · م = ماسك</p>';
+  var dueToday=w.filter(function(x){return dueInfo(x).due}),items=dueToday.map(function(x){return {t:x.t,d:x.d,id:x.id}});
+  if(has(p.hairIssues,"fall"))items.push({t:"مساج لفروة الرأس",d:"٥ دقائق بأطراف الأصابع، يمكن مع زيت خفيف"});
+  items.push({t:"ربطة ناعمة للنوم",d:"تقلل التكسر والتقصف"});
+  h+='<div class="card stack"><h3>'+DAYS[today.getDay()]+' (اليوم)</h3><div class="steplist">'+items.map(function(x,i){return '<div class="step" style="border:0;padding:4px 0"><span class="num">'+(i+1)+'</span><span class="grow"><span class="t">'+esc(x.t)+'</span><br><span class="d">'+esc(x.d)+'</span></span>'+(x.id?'<button class="sm" data-done="'+x.id+'">أنجزتها</button>':'')+'</div>'}).join("")+'</div></div>';
+  h+='<div class="card stack tight"><h3>القادم</h3>'+w.map(function(x){var di=dueInfo(x);return '<div class="row between small"><span>'+esc(x.t)+'</span><span class="tag'+(di.due?" plum":"")+'">'+esc(di.label)+'</span></div>'}).join("")+'</div>';
+  if(hasAny(p.hairIssues,["dyed","henna"]))h+='<div class="card pink small">'+ICON.sparkle.replace('<svg','<svg width="16" height="16"')+' هل لديكِ مناسبة قريبة؟ الحناء أو الصبغة قبلها بأسبوعين أفضل من قبلها بيومين، ليثبت اللون ويهدأ الشعر.</div>';
+  var recent=S.hairLog.filter(function(x){return diffDays(parseD(x),today)<=14}).length;
+  h+='<div class="card row between" style="flex-wrap:nowrap"><span class="grow"><b>لاحظتِ تساقطاً؟</b><br><span class="small muted">سجّليه أسبوعياً، وإذا زاد نقترح عليكِ أخصائية شعر.'+(recent?" سجلتِ "+recent+" مرة خلال أسبوعين.":"")+'</span></span><button class="sm ghost" data-act="hairlog">سجّلي</button></div>';
+  if(recent>=3)h+='<div class="card amber small">تكرر التساقط عدة مرات مؤخراً. الأفضل مراجعة أخصائية شعر.</div>';
+  $("#view").innerHTML=h;
+};
+
+/* ================= appointments & clinics helpers ================= */
+function clinicById(id){for(var i=0;i<CLINICS.length;i++)if(CLINICS[i].id===id)return CLINICS[i];return null}
+function upcoming(){var t=dkey();return S.appointments.filter(function(a){return a.date>=t}).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1})}
+
+/* ================= shelf logic ================= */
+function expiry(p){return addDays(parseD(p.opened),Math.round((p.months||6)*30.4))}
+function remaining(p){var tot=(p.months||6)*30.4,used=diffDays(parseD(p.opened),new Date());return Math.max(0,Math.min(100,Math.round(100-used/tot*100)))}
+function conflictsOf(p){var out=[],sens=S.profile.sens||[];
+  if(p.frag&&has(sens,"fragrance"))out.push("يحتوي على عطر، وملفك يذكر حساسية من العطور");
+  (p.sens||[]).forEach(function(s){if(has(sens,s)&&s!=="fragrance")out.push("يحتوي على "+lbl(SENS,s)+" المسجّل في حساسيتك")});
+  if(p.status!=="paused"&&has(p.act,"retinol")&&S.shelf.some(function(o){return o!==p&&o.status!=="paused"&&hasAny(o.act,["aha","bha"])&&(o.when==="pm"||o.when==="both")}))out.push("الريتينول مع أحماض التقشير في المساء نفسه قد يهيّج البشرة، فافصلي بينهما في ليالٍ مختلفة");
+  (p.act||[]).forEach(function(a){var u=activePaused(a);if(u&&p.status!=="paused")out.push("العيادة طلبت إيقاف "+lbl(ACTIVES,a)+" حتى "+fmt(u))});
+  return out}
+function prodStatus(p){var c=conflictsOf(p),ex=diffDays(new Date(),expiry(p));
+  if(p.status==="paused")return ["موقوف","red"];if(c.length)return [p.frag&&has(S.profile.sens,"fragrance")?"فيه عطر":"تنبيه","red"];if(ex<=30)return [ex<0?"منتهٍ":"ينتهي قريباً","amber"];if(p.when!=="none")return ["في روتينك","green"];return ["على الرف",""]}
+function shelfAlerts(){var a=[];S.shelf.forEach(function(p){var c=conflictsOf(p);if(c.length)a.push(p.name+": "+c[0]);else if(diffDays(new Date(),expiry(p))<=30)a.push(p.name+" ينتهي "+(diffDays(new Date(),expiry(p))<0?"(منتهٍ)":"خلال أيام قليلة"))});return a}
+function suggestions(){var p=S.profile;return PRODUCTS.map(function(x){var s=0;
+  if(x.cat==="skin"){if(!has(x.skin,p.skin))return null;s=1;(x.con||[]).forEach(function(c){if(has(p.concerns,c))s+=2})}
+  else{(x.hair||[]).forEach(function(c){if(has(p.hairIssues,c))s+=3});if(!s)return null}
+  if(S.shelf.some(function(o){return o.name===x.n}))return null;return {x:x,s:s}}).filter(Boolean).sort(function(a,b){return b.s-a.s})}
+
+/* ================= calendar ================= */
+function periodDays(){var c=S.profile.cycle,set={};if(!c||!c.last)return set;var start=parseD(c.last),len=c.len||28;
+  for(var i=-2;i<14;i++){var s=addDays(start,i*len);for(var j=0;j<5;j++)set[dkey(addDays(s,j))]=true}return set}
+function eventsOn(k){var ev=[];
+  S.appointments.forEach(function(a){if(a.date===k){var c=clinicById(a.clinic);ev.push({c:"var(--plum)",t:a.title,s:time12(a.time)+" · "+(c?c.name:a.place||"")+(a.doctor?" · "+a.doctor:""),type:"appt"})}});
+  Object.keys(S.pauses).forEach(function(key){var u=S.pauses[key];var start=S.pauses[key+"@from"];if(key.indexOf("@")>-1)return;
+    var name=key.indexOf("act-")===0?lbl(ACTIVES,key.slice(4)):STEP_NAMES[key]||key;
+    if(start===k)ev.push({c:"var(--pink)",t:"إيقاف "+name+" يبدأ",s:"تلقائياً من خطة العيادة حتى "+fmt(u),type:"change"});
+    if(dkey(addDays(parseD(u),1))===k)ev.push({c:"var(--pink)",t:"عودة "+name+" إلى روتينك",s:"انتهت مدة الإيقاف",type:"change"})});
+  S.shelf.forEach(function(p){if(dkey(expiry(p))===k)ev.push({c:"var(--amber)",t:"ينتهي: "+p.name,s:"حسب تاريخ الفتح ومدة الصلاحية",type:"exp"})});
+  if(S.occasion&&S.occasion.date===k)ev.push({c:"var(--red)",t:S.occasion.label,s:"خطة المناسبة",type:"occ"});
+  return ev}
+V.calendar=function(pr){
+  var base=pr.month?parseD(pr.month):new Date();base=new Date(base.getFullYear(),base.getMonth(),1);
+  var sel=pr.date||dkey(),per=periodDays(),today=dkey();
+  var prev=dkey(new Date(base.getFullYear(),base.getMonth()-1,1)),next=dkey(new Date(base.getFullYear(),base.getMonth()+1,1));
+  var h=topbar("تقويمي",{right:'<button class="iconbtn" data-cal="'+next+'" aria-label="الشهر التالي">'+ICON.fwd+'</button><span style="font-weight:700;min-width:100px;text-align:center">'+MONTHS[base.getMonth()]+' '+base.getFullYear()+'</span><button class="iconbtn" data-cal="'+prev+'" aria-label="الشهر السابق">'+ICON.back+'</button>'});
+  h+='<div class="legend"><span><i style="background:var(--plum)"></i>موعد عيادة</span><span><i style="background:var(--pink)"></i>تغيير في الروتين</span><span><i style="background:var(--amber)"></i>منتج ينتهي</span>'+(S.profile.cycle?'<span><i style="background:var(--lav)"></i>الدورة المتوقعة</span>':'')+'</div>';
+  h+='<div class="card"><div class="cal">'+DAYS.map(function(d){return '<div class="h">'+d.replace("ال","")+'</div>'}).join("");
+  for(var i=0;i<base.getDay();i++)h+='<span></span>';
+  var dim=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+  for(var d=1;d<=dim;d++){var k=dkey(new Date(base.getFullYear(),base.getMonth(),d)),ev=eventsOn(k),cols={};ev.forEach(function(e){cols[e.c]=1});
+    h+='<button data-day="'+k+'" class="'+(k===today?"today ":"")+(k===sel?"sel ":"")+(per[k]?"period":"")+'">'+d+'<span class="dots">'+Object.keys(cols).slice(0,3).map(function(c){return '<i style="background:'+c+'"></i>'}).join("")+'</span></button>'}
+  h+='</div></div>';
+  var ev=eventsOn(sel);
+  h+='<h3 style="color:var(--red)">'+fmtLong(sel)+'</h3>';
+  if(per[sel])ev.push({c:"var(--lav)",t:"الدورة المتوقعة",s:"قد تظهر حبوب هرمونية، فلا تبدئي منتجاً جديداً هذه الأيام"});
+  h+=ev.length?ev.map(function(e){return '<div class="card ev" style="--c:'+e.c+'"><div><b>'+esc(e.t)+'</b><br><span class="small muted">'+esc(e.s)+'</span></div></div>'}).join(""):'<div class="card dashed small muted">لا شيء في هذا اليوم.</div>';
+  h+='<div class="row"><button class="sm ghost" data-go="occasion">خطة مناسبة</button>'+(S.profile.cycle?'':'<button class="sm soft" data-go="me">إضافة الدورة</button>')+'</div>';
+  $("#view").innerHTML=h;
+};
+
+/* ================= shelf ================= */
+V.shelf=function(pr){
+  var f=pr.f||"all",list=S.shelf.filter(function(p){return f==="all"||p.cat===f});
+  var soon=S.shelf.filter(function(p){return diffDays(new Date(),expiry(p))<=30}).length,conf=S.shelf.filter(function(p){return conflictsOf(p).length}).length;
+  var h=topbar("رف منتجاتي",{back:false,right:'<button class="sm" data-go="addProduct">'+ICON.plus.replace('<svg','<svg width="18" height="18"')+' أضيفي منتجاً</button>'});
+  h+='<div class="counts"><div><b>'+S.shelf.length+'</b><span>منتج</span></div><div style="background:var(--amber-soft);border-color:transparent"><b style="color:var(--amber)">'+soon+'</b><span>ينتهي قريباً</span></div><div style="background:var(--red-soft);border-color:transparent"><b style="color:var(--red)">'+conf+'</b><span>بتعارض</span></div></div>';
+  h+='<div class="seg">'+[["all","الكل"]].concat(CATS).map(function(c){return '<button data-shelf="'+c[0]+'" aria-pressed="'+(f===c[0])+'">'+c[1]+'</button>'}).join("")+'</div>';
+  if(list.length)h+='<div class="shelf">'+list.map(function(p){var st=prodStatus(p),rem=remaining(p);
+    return '<button class="prod" data-prod="'+p.id+'"><span class="pic">'+(st[0]?'<span class="tag '+st[1]+'">'+st[0]+'</span>':'')+'<span style="color:var(--plum)">'+ICON.bottle+'</span></span><b>'+esc(p.name)+'</b><span class="xs muted">'+esc(STEP_NAMES[p.step]||"")+' · '+esc(lbl(WHEN,p.when))+'</span><span class="meter"><i style="width:'+rem+'%"></i></span><span class="xs muted">متبقٍ تقريباً: '+rem+'٪</span></button>'}).join("")+'</div>';
+  else h+='<div class="card dashed stack tight"><p class="small">'+(S.shelf.length?"لا توجد منتجات في هذا القسم.":"رفّك فارغ. أضيفي منتجاتك لتظهر في روتينك ونذكّرك قبل انتهائها وننبهك إلى أي تعارض مع حساسيتك أو خطة العيادة.")+'</p></div>';
+  var sg=suggestions().filter(function(o){return f==="all"||o.x.cat===f}).slice(0,5);
+  if(sg.length)h+='<div class="label">مقترحات تناسب ملفك من صيدليات عُمان</div>'+sg.map(function(o){var x=o.x;return '<div class="card stack tight"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>'+esc(x.n)+'</b><br><span class="xs muted" dir="ltr">'+esc(x.b)+'</span></div><span style="font-weight:800;color:var(--green);white-space:nowrap">'+x.p+' ر.ع</span></div><p class="small">'+esc(x.why)+'</p><button class="sm ghost" style="align-self:flex-start" data-suggest="'+PRODUCTS.indexOf(x)+'">أضيفيه إلى رفّي</button></div>'}).join("")+'<p class="xs muted">الأسعار تقريبية وقد تختلف بين الصيدليات. اقتراحات عامة وليست وصفة طبية.</p>';
+  $("#view").innerHTML=h;
+};
+function addFromSuggestion(i,silent){var x=PRODUCTS[i];var p={id:uid(),name:x.n,brand:x.b,cat:x.cat,step:x.step,when:x.step==="spf"?"am":(x.step==="exfoliant"?"weekly":(x.step==="remover"?"pm":(x.cat==="hair"?"weekly":"both"))),opened:dkey(),months:x.cat==="hair"?12:(x.step==="serum"?6:12),status:"active",frag:false,act:x.act||[],sens:[]};
+  if(x.step==="serum"&&has(x.act,"vitc"))p.when="am";S.shelf.push(p);save();if(!silent)toast("أُضيف إلى رفّك ✓");return p}
+V.addProduct=function(pr){
+  var p=pr.id?S.shelf.filter(function(x){return x.id===pr.id})[0]:null,e=p||{name:"",cat:"skin",step:"moisturizer",when:"both",opened:dkey(),months:6,frag:false,act:[],sens:[]};
+  var h=topbar(p?"تعديل المنتج":"إضافة منتج");
+  h+='<div class="card pink stack tight"><div><b>امسحي الباركود</b><br><span class="small muted">صوّري الباركود عن قرب وبإضاءة جيدة، وسنعبّئ البيانات إن وجدنا المنتج.</span></div><div class="row"><button class="sm grow" data-act="scan-cam"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg> صوّري بالكاميرا</button><button class="sm ghost grow" data-act="scan-file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg> اختاري صورة</button></div>'+
+    '<div class="row" style="flex-wrap:nowrap"><input type="text" id="p-code" inputmode="numeric" dir="ltr" maxlength="14" placeholder="أو اكتبي رقم الباركود" value="'+esc(e.barcode||"")+'"><button class="sm soft" data-act="code-lookup">بحث</button></div><p id="scan-msg" class="small" role="status"></p></div>';
+  h+='<p class="small muted">أو اكتبي بيانات المنتج كما على العلبة. يكفي الاسم ونوع الخطوة.</p>';
+  h+='<div class="card stack"><label class="field" for="p-name">اسم المنتج<input type="text" id="p-name" maxlength="60" value="'+esc(e.name)+'" placeholder="مثال: كريم مرطب نهاري"></label>'+
+    '<label class="field" for="p-brand">الماركة (اختياري)<input type="text" id="p-brand" maxlength="40" value="'+esc(e.brand||"")+'"></label>'+
+    '<div class="row"><label class="field grow" for="p-cat">القسم<select id="p-cat">'+CATS.map(function(c){return '<option value="'+c[0]+'"'+(e.cat===c[0]?" selected":"")+'>'+c[1]+'</option>'}).join("")+'</select></label>'+
+    '<label class="field grow" for="p-step">نوع الخطوة<select id="p-step">'+Object.keys(STEP_NAMES).map(function(k){return '<option value="'+k+'"'+(e.step===k?" selected":"")+'>'+STEP_NAMES[k]+'</option>'}).join("")+'</select></label></div>'+
+    '<label class="field" for="p-when">متى تستخدمينه؟<select id="p-when">'+WHEN.map(function(c){return '<option value="'+c[0]+'"'+(e.when===c[0]?" selected":"")+'>'+c[1]+'</option>'}).join("")+'</select></label>'+
+    '<div class="row"><label class="field grow" for="p-opened">تاريخ الفتح<input type="date" id="p-opened" value="'+esc(e.opened)+'"></label><label class="field" style="width:130px" for="p-months">الصلاحية بعد الفتح (أشهر)<input type="number" id="p-months" min="1" max="36" value="'+(e.months||6)+'"></label></div>'+
+    '<p class="xs muted">تجدين مدة الصلاحية على العلبة برمز العلبة المفتوحة، مثل 6M أو 12M.</p></div>';
+  h+='<div class="card stack"><h3>المكونات المهمة</h3><div class="chips">'+ACTIVES.map(function(a){return '<label class="chip"><input type="checkbox" name="act" value="'+a[0]+'"'+(has(e.act,a[0])?" checked":"")+'>'+a[1]+'</label>'}).join("")+'</div>'+
+    '<h3>هل يحتوي على؟</h3><div class="chips"><label class="chip"><input type="checkbox" id="p-frag"'+(e.frag?" checked":"")+'>عطر (Parfum)</label>'+SENS.filter(function(s){return s[0]!=="fragrance"&&s[0]!=="none"}).map(function(s){return '<label class="chip"><input type="checkbox" name="psens" value="'+s[0]+'"'+(has(e.sens,s[0])?" checked":"")+'>'+s[1]+'</label>'}).join("")+'</div></div>';
+  h+='<p id="p-err" class="small" style="color:var(--red)" role="alert"></p><button data-act="save-prod" data-id="'+(p?p.id:"")+'">'+(p?"حفظ التعديل":"أضيفيه إلى الرف")+'</button>';
+  $("#view").innerHTML=h;
+};
+V.product=function(pr){
+  var p=S.shelf.filter(function(x){return x.id===pr.id})[0];if(!p){back();return}
+  var st=prodStatus(p),c=conflictsOf(p),rem=remaining(p),ex=expiry(p);
+  var h=topbar(esc(p.name),{sub:esc(p.brand||"")});
+  h+='<div class="card stack"><div class="row between"><span class="tag '+st[1]+'">'+st[0]+'</span><span class="small muted">'+esc(STEP_NAMES[p.step])+' · '+esc(lbl(WHEN,p.when))+'</span></div><div class="meter"><i style="width:'+rem+'%"></i></div><p class="small">متبقٍ تقريباً '+rem+'٪ · فُتح في '+fmt(p.opened)+' · ينتهي في '+fmt(ex)+'</p>'+
+    ((p.act||[]).length?'<div class="chips">'+p.act.map(function(a){return '<span class="tag plum">'+lbl(ACTIVES,a)+'</span>'}).join("")+'</div>':'')+'</div>';
+  c.forEach(function(t){h+='<div class="card amber small">⚠️ '+esc(t)+'</div>'});
+  if(p.frag&&has(S.profile.sens,"fragrance")){var alt=PRODUCTS.filter(function(x){return x.step===p.step&&x.cat===p.cat})[0];if(alt)h+='<div class="card stack tight"><span class="small muted">بديل بدون عطر</span><b>'+esc(alt.n)+'</b><span class="xs muted" dir="ltr">'+esc(alt.b)+'</span><button class="sm ghost" style="align-self:flex-start" data-suggest="'+PRODUCTS.indexOf(alt)+'">أضيفي البديل</button></div>'}
+  h+='<div class="stack tight"><button class="ghost" data-act="toggle-prod" data-id="'+p.id+'">'+(p.status==="paused"?"إعادته إلى الروتين":"إيقافه مؤقتاً")+'</button><button class="soft" data-go="addProduct" data-id="'+p.id+'">تعديل</button><button class="danger" data-act="del-prod" data-id="'+p.id+'">انتهى المنتج، احذفيه من الرف</button></div>';
+  $("#view").innerHTML=h;
+};
+
+/* ================= barcode ================= */
+var PRODUCT_DB={}; /* barcode -> product data, filled from an open product database when available */
+function digits(v){return String(v||"").split("").filter(function(c){return c>="0"&&c<="9"}).join("")}
+var zxingP=null;
+function loadZXing(){if(window.ZXing)return Promise.resolve(window.ZXing);if(!zxingP)zxingP=new Promise(function(res,rej){var sc=document.createElement("script");sc.src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js";sc.onload=function(){window.ZXing?res(window.ZXing):rej()};sc.onerror=function(){zxingP=null;rej()};document.head.appendChild(sc)});return zxingP}
+function shrink(file,max,cb){var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);cb(c)};img.onerror=function(){cb(null)};img.src=r.result};r.readAsDataURL(file)}
+function decodeBarcode(file){return new Promise(function(res,rej){shrink(file,1400,function(canvas){if(!canvas)return rej();
+  var viaZX=function(){loadZXing().then(function(Z){var hints=new Map();hints.set(Z.DecodeHintType.TRY_HARDER,true);hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128]);
+    return new Z.BrowserMultiFormatReader(hints).decodeFromImageUrl(canvas.toDataURL("image/png"))}).then(function(r){res(r.getText())},rej)};
+  if("BarcodeDetector" in window){try{new window.BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128"]}).detect(canvas).then(function(c){c&&c.length?res(c[0].rawValue):viaZX()},viaZX)}catch(e){viaZX()}}else viaZX()})})}
+function scanMsg(t,color){var m=$("#scan-msg");if(m){m.style.color=color||"var(--muted)";m.textContent=t}}
+function scanFile(file){scanMsg("جارٍ قراءة الباركود…");decodeBarcode(file).then(function(code){lookupCode(code)},function(){scanMsg("لم نتمكن من قراءة الباركود. صوّريه أقرب وبإضاءة أوضح، أو اكتبي رقمه.","var(--red)")})}
+function lookupCode(raw){var code=digits(raw);if(!code){scanMsg("اكتبي رقم الباركود أولاً","var(--red)");return}
+  $("#p-code").value=code;var d=PRODUCT_DB[code]||S.known[code];
+  if(!d){scanMsg("قرأنا الباركود "+code+"، لكن المنتج غير موجود في قائمتنا بعد. أكملي بياناته وسنتذكره في المرة القادمة.");return}
+  if(d.name)$("#p-name").value=d.name;if(d.brand)$("#p-brand").value=d.brand;if(d.cat)$("#p-cat").value=d.cat;if(d.step)$("#p-step").value=d.step;if(d.months)$("#p-months").value=d.months;
+  if(d.frag!=null)$("#p-frag").checked=!!d.frag;$$("input[name=act]").forEach(function(i){i.checked=has(d.act,i.value)});$$("input[name=psens]").forEach(function(i){i.checked=has(d.sens,i.value)});
+  scanMsg("✓ وجدنا المنتج وعبّأنا بياناته. راجعيها ثم احفظي.","var(--green)")}
+
+/* ================= assistant ================= */
+var sampleP=null;function getSample(){if(!sampleP){try{sampleP=window.claude&&window.claude.use?window.claude.use("sample"):Promise.resolve(null)}catch(e){sampleP=Promise.resolve(null)}}return sampleP}
+function profileText(){var p=S.profile,r=routine();
+  return "الاسم: "+p.name+"\nالمدينة: "+p.city+"\nالعمر: "+(p.age||"-")+"\nالبشرة: "+lbl(SKIN,p.skin)+"\nالمشكلات: "+(p.concerns||[]).map(function(c){return lbl(CONCERNS,c)}).join("، ")+"\nالحساسية: "+((p.sens||[]).map(function(c){return lbl(SENS,c)}).join("، ")||"لا شيء")+
+  "\nالشعر: "+lbl(HAIR,p.hair)+" ("+(p.hairIssues||[]).map(function(c){return lbl(HAIR_ISSUES,c)}).join("، ")+")\nوضع رمضان: "+(p.ramadan?"نعم":"لا")+
+  "\nروتين الصباح: "+r.am.map(function(x){return x.t+(x.paused?" (موقوف)":"")}).join("، ")+"\nروتين المساء: "+r.pm.map(function(x){return x.t+(x.paused?" (موقوف)":"")}).join("، ")+
+  "\nالرف: "+(S.shelf.map(function(x){return x.name+(x.act.length?" ["+x.act.map(function(a){return lbl(ACTIVES,a)}).join("/")+"]":"")}).join("، ")||"فارغ")+
+  "\nآخر العلاجات: "+(S.treatments.slice(-3).map(function(t){return t.title+" "+t.date}).join("، ")||"لا يوجد")+"\nتعليمات العيادة الحالية: "+(S.clinicNotes.map(function(n){return n.text}).join(" | ")||"لا يوجد")}
+function ruleAnswer(q){var p=S.profile,a="",prod=null,consult=false;
+  function pick(step,con){return PRODUCTS.filter(function(x){return x.step===step&&(!x.skin||has(x.skin,p.skin))&&(!con||hasAny(x.con,con))})[0]}
+  if(/حبوب|حب الشباب|بثور/.test(q)){a="للحبوب: غسول لطيف مرتين يومياً، ونياسيناميد مساءً، ومرطب خفيف لا يسد المسام، وواقي شمس كل صباح. لا تعصري الحبوب، وأعطي أي منتج ٦ إلى ٨ أسابيع قبل الحكم عليه.";prod=pick("serum",["acne"]);consult=true}
+  else if(/تصبغ|كلف|اسمرار|بقع/.test(q)){a="التصبغات تتحسن ببطء. الأهم هو واقي SPF 50 يومياً وتجديده كل ساعتين خارج المنزل، ثم سيروم فيتامين C صباحاً أو نياسيناميد. تجنبي تقشير البشرة بقوة لأنه قد يزيد التصبغ.";prod=pick("serum",["pigment"]);consult=true}
+  else if(/جاف|جفاف|تشد|تقشر/.test(q)){a="للجفاف: غسول مرطب بدل الرغوي، وسيروم هيالورونيك على بشرة رطبة، ثم مرطب أثقل مساءً. المكيف يجفف البشرة، فضعي كوب ماء في الغرفة أو جهاز ترطيب.";prod=pick("moisturizer",["dryness"])||pick("serum",["dryness"])}
+  else if(/دهن|لمعان|مسام/.test(q)){a="للبشرة الدهنية في الرطوبة: غسول رغوي، ومرطب جل خفيف (لا تتركي المرطب)، وواقي بلمسة جافة. مقشر BHA مرتين في الأسبوع يساعد على تنظيف المسام.";prod=pick("moisturizer",["dryness"])||pick("spf",["acne"])}
+  else if(/تساقط|شعر|قشرة|هيشان|انتفاش/.test(q)){a="للشعر: لا تربطيه وهو مبلول تحت الحجاب، واغسلي الفروة جيداً والبلسم على الأطراف فقط، وحمّام زيت أسبوعي للأطراف. إذا كان التساقط أكثر من المعتاد لأكثر من شهر، فالأفضل فحص الحديد وفيتامين د عند طبيبة.";prod=PRODUCTS.filter(function(x){return x.cat==="hair"&&hasAny(x.hair,p.hairIssues||[])})[0];consult=/تساقط/.test(q)}
+  else if(/مقشر|تقشير|ريتينول|أحماض/.test(q)){var u=pausedUntil("exfoliant")||activePaused("aha")||activePaused("retinol");a=u?"العيادة أوقفت المقشر في خطتك حتى "+fmt(u)+"، فلا تستخدميه قبل ذلك. ركزي الآن على المرطب المرمم والواقي.":"المقشر مرتين في الأسبوع كحد أقصى، في المساء، ولا تجمعيه مع الريتينول في الليلة نفسها. لا تقشري بشرة محمرة أو بها جرح، وتوقفي عنه قبل أي جلسة تقشير أو ليزر بأسبوع."}
+  else if(/واقي|شمس/.test(q)){a="الواقي هو أهم خطوة في أجواء عُمان: SPF 50 بمقدار إصبعين للوجه والرقبة، آخر خطوة صباحاً، وجدديه كل ساعتين عند الخروج أو بجانب النافذة.";prod=pick("spf")}
+  else if(/رمضان|صيام/.test(q))a="في رمضان: انقلي روتين الصباح إلى ما بعد السحور، والمساء إلى ما بعد الإفطار. اشربي الماء على دفعات، وخففي المقشرات لأن البشرة تجف أكثر مع الصيام. يمكنك تفعيل وضع رمضان من صفحة روتيني.";
+  else if(/عرس|زفاف|ملكة|عيد|مناسبة/.test(q))a="قبل المناسبة بشهر: ثبتي روتيناً واحداً ولا تجربي منتجات جديدة. الصبغة والقص قبل ثلاثة أسابيع، والشمع قبل أربعة أيام، والحناء قبل يومين. افتحي «خطة مناسبة» من الرئيسية لتحصلي على خطة يوماً بيوم.";
+  else if(/يناسب|بشرتي|روتين/.test(q)){a="بشرتك "+lbl(SKIN,p.skin)+(p.concerns&&p.concerns.length?" ومن أكثر ما يزعجك: "+p.concerns.map(function(c){return lbl(CONCERNS,c)}).join("، "):"")+". روتينك المقترح موجود في صفحة «روتيني»، وأهم ثلاث خطوات فيه: غسول لطيف، ومرطب مناسب، وواقي شمس كل صباح.";prod=pick("serum",p.concerns)}
+  else a="يمكنني مساعدتك في الروتين والمنتجات والحبوب والتصبغات والجفاف والشعر ووضع رمضان وخطة المناسبات. اكتبي سؤالك بتفصيل أكثر، مثل: «بشرتي جافة بعد الغسول، ماذا أستخدم؟».";
+  if(consult)a+="\n\nإذا استمرت المشكلة أكثر من أسبوعين رغم الالتزام، فالأفضل أن تراجعي طبيبة جلدية.";
+  return {text:a,prod:prod,consult:consult}}
+function productCard(x){var i=PRODUCTS.indexOf(x);return '<div class="card stack tight" style="background:var(--pink-soft);border:0"><div class="row" style="flex-wrap:nowrap"><span style="color:var(--plum)">'+ICON.bottle+'</span><span class="grow"><b>'+esc(x.n)+'</b><br><span class="xs muted">'+esc(x.why)+' · '+x.p+' ر.ع تقريباً</span></span></div><span class="tag green" style="align-self:flex-start">لا يتعارض مع حساسيتك المسجلة</span><button class="sm" data-suggest="'+i+'">أضيفيه إلى رفّي</button></div>'}
+V.assistant=function(){
+  var h=topbar('مساعدة رونق',{back:false,sub:"تعرف بشرتك وروتينك وعلاجاتك"});
+  h+='<div class="chat" id="chat">';
+  if(!S.chat.length)h+='<div class="bubble bot">أهلاً '+esc(S.profile.name)+'! أعرف نوع بشرتك وروتينك وما على رفّك. اسأليني عن أي شيء في العناية، وسأجيبك بما يناسب ملفك.</div>';
+  S.chat.forEach(function(m){h+='<div class="bubble '+m.r+'">'+esc(m.t)+'</div>';if(m.prod!=null&&PRODUCTS[m.prod])h+='<div style="align-self:flex-end;max-width:86%">'+productCard(PRODUCTS[m.prod])+'</div>';});
+  h+='</div><div class="composer"><div class="in"><div class="chips scroll">'+["ما الذي يناسب بشرتي؟","عندي حبوب، ماذا أفعل؟","هل أستخدم المقشر اليوم؟","شعري يتساقط"].map(function(q){return '<button class="chip" data-ask="'+q+'">'+q+'</button>'}).join("")+'</div>'+
+    '<form id="askform" class="row" style="flex-wrap:nowrap"><input type="text" id="ask" placeholder="اسألي رونق عن بشرتك…" maxlength="400" autocomplete="off"><button class="iconbtn fill" type="submit" aria-label="إرسال" style="width:48px;height:48px">'+ICON.send+'</button></form></div></div>';
+  $("#view").innerHTML=h;var ch=$("#chat");if(S.chat.length)window.scrollTo(0,document.body.scrollHeight);
+};
+var asking=false;
+function ask(q){if(asking||!q.trim())return;asking=true;S.chat.push({r:"me",t:q});var rule=ruleAnswer(q);V.assistant();
+  var think=document.createElement("div");think.className="bubble bot";think.textContent="أفكر…";$("#chat").appendChild(think);window.scrollTo(0,document.body.scrollHeight);
+  function finish(text){S.chat.push({r:"bot",t:text,prod:rule.prod?PRODUCTS.indexOf(rule.prod):null,consult:rule.consult});if(S.chat.length>40)S.chat=S.chat.slice(-40);save();asking=false;V.assistant()}
+  getSample().then(function(sample){if(!sample)return finish(rule.text);
+    var msgs=[{role:"user",content:sys+"\n\nالمحادثة حتى الآن:\n"+S.chat.slice(-8,-1).map(function(m){return (m.r==="me"?"المستخدمة: ":"المساعدة: ")+m.t}).join("\n")+"\n\nسؤالها الآن: "+q}];
+    return sample(msgs,{modelTier:"quick",cache:false}).then(function(r){finish((r&&r.text||"").trim()||rule.text)},function(){finish(rule.text)})
+  }).catch(function(){finish(rule.text)})}
+
+/* ================= progress ================= */
+V.progress=function(pr){
+  var range=pr.range||90,since=addDays(new Date(),-range),list=S.checkins.filter(function(c){return parseD(c.date)>=since}),all=S.checkins;
+  var h=topbar("تقدّم بشرتي",{right:'<div class="seg" style="width:200px;white-space:nowrap">'+[[30,"شهر"],[90,"٣ أشهر"],[365,"سنة"]].map(function(r){return '<button class="xs" data-range="'+r[0]+'" aria-pressed="'+(range===r[0])+'">'+r[1]+'</button>'}).join("")+'</div>'});
+  var ph=S.photos,first=ph[0],last=ph.length>1?ph[ph.length-1]:null;
+  h+='<div class="photos"><div class="photo">'+(first?'<span class="tag">قبل</span><img alt="صورة قبل" src="'+first.src+'"><span class="cap">'+fmt(first.date)+'</span>':'أضيفي صورة البداية')+'</div><div class="photo">'+(last?'<span class="tag plum">بعد</span><img alt="صورة بعد" src="'+last.src+'"><span class="cap">'+fmt(last.date)+'</span>':'صورة لاحقة بعد أسابيع')+'</div></div>';
+  h+='<div class="row"><button class="sm" data-act="photo-cam"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg> التقطي صورة</button><button class="sm ghost" data-act="photo-file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg> من الصور</button><span class="xs muted grow">الصور تبقى على هاتفك فقط. التقطيها في الإضاءة نفسها كل مرة.</span>'+(ph.length?'<button class="danger xs" data-act="del-photos">حذف الصور</button>':'')+'</div>';
+  if(list.length){var pts=list.map(function(c){return score(c)}),W=320,H=120,pad=16,n=pts.length,mn=Math.min.apply(null,pts.concat([40])),mx=Math.max.apply(null,pts.concat([90]));
+    function X(i){return n===1?W/2:pad+i*(W-2*pad)/(n-1)}function Y(v){return H-pad-(v-mn)/(mx-mn)*(H-2*pad)}
+    var path=pts.map(function(v,i){return (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)}).join(" ");
+    var tx=S.treatments.filter(function(t){return parseD(t.date)>=parseD(list[0].date)});
+    h+='<div class="card stack tight"><div class="row between"><h3>مؤشر البشرة</h3><span class="small" style="color:var(--green);font-weight:700">'+pts[0]+' ← '+pts[n-1]+'</span></div><div class="chartwrap"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="تطور مؤشر البشرة"><line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+(H-pad)+'" y2="'+(H-pad)+'" stroke="var(--line)"/>'+
+      tx.map(function(t){var d0=parseD(list[0].date),d1=parseD(list[n-1].date),span=Math.max(1,diffDays(d0,d1)),x=n===1?W/2:pad+diffDays(d0,parseD(t.date))/span*(W-2*pad);if(x>W-pad)return "";return '<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+pad+'" y2="'+(H-pad)+'" stroke="var(--pink)" stroke-dasharray="3 3"/>'}).join("")+
+      '<path d="'+path+'" fill="none" stroke="var(--plum)" stroke-width="2.5" stroke-linejoin="round"/>'+pts.map(function(v,i){return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(i===n-1?4.5:3)+'" fill="var(--plum)"/>'}).join("")+'</svg></div>'+(tx.length?'<p class="xs muted">الخطوط المتقطعة: '+tx.map(function(t){return esc(t.title)+" ("+fmt(t.date)+")"}).join("، ")+'</p>':'')+'</div>';
+    var a=list[0],b=list[n-1];
+    h+='<div class="card stack bars">'+[["pig","التصبغات"],["hyd","الرطوبة"],["calm","الاحمرار"],["pores","المسام"]].map(function(m){var d=b[m[0]]-a[m[0]];return '<div class="r"><span>'+m[1]+'</span><span class="b"><i style="width:'+b[m[0]]+'%"></i></span><span class="small" style="font-weight:700;color:'+(d>0?"var(--green)":d<0?"var(--red)":"var(--muted)")+'">'+(d===0?"ثابتة":(d>0?"+":"−")+Math.abs(d)+"٪")+'</span></div>'}).join("")+'<p class="xs muted">كلما طال الشريط كانت الحالة أفضل.</p></div>';
+    var stk=streak(),diff=pts[n-1]-pts[0];
+    h+='<div class="card pink small">'+ICON.sparkle.replace('<svg','<svg width="16" height="16"')+' '+(diff>0?"تحسّن مؤشرك "+diff+" نقطة. "+(stk>=3?"التزامك "+stk+" أيام متتالية يصنع الفرق، استمري!":"الالتزام اليومي بالواقي والمرطب سيزيد التحسن."):diff<0?"انخفض المؤشر قليلاً. راجعي ما تغيّر مؤخراً: منتج جديد، أو قلة نوم، أو الدورة. وإذا استمر، استشيري طبيبة.":"مؤشرك ثابت. التحسن يحتاج عادة ٦ إلى ٨ أسابيع من الالتزام.")+'</div>';
+  } else h+='<div class="card dashed small">'+(all.length?"لا توجد تقييمات في هذه المدة.":"لم تقيّمي بشرتك بعد. التقييم الأسبوعي يأخذ دقيقة ويرسم لكِ تقدمك.")+'</div>';
+  var lc=lastCheckin(),days=lc?diffDays(parseD(lc.date),new Date()):99;
+  h+='<button data-go="checkin">'+(days<7?"تحديث تقييم هذا الأسبوع":"قيّمي بشرتك هذا الأسبوع")+'</button>';
+  $("#view").innerHTML=h;
+};
+V.checkin=function(){var lc=lastCheckin()||{pig:60,hyd:60,calm:60,pores:60};
+  var h=topbar("تقييم بشرتك");h+='<p class="small muted">قيّمي كل جانب كما ترينه اليوم في المرآة. لا توجد إجابة خاطئة، المهم أن تقيّمي بالطريقة نفسها كل أسبوع.</p>';
+  h+='<div class="card stack">'+[["pig","صفاء البشرة من التصبغات","كثيرة","صافية"],["hyd","الرطوبة","جافة جداً","مرتوية"],["calm","هدوء البشرة (قلة الاحمرار والحبوب)","متهيجة","هادئة"],["pores","المسام والملمس","واضحة وخشنة","ناعمة"]].map(function(m){return '<label class="field" for="ci-'+m[0]+'">'+m[1]+'<input type="range" id="ci-'+m[0]+'" min="0" max="100" step="5" value="'+lc[m[0]]+'"><span class="row between xs muted" style="font-weight:400"><span>'+m[2]+'</span><span>'+m[3]+'</span></span></label>'}).join("")+'</div><button data-act="save-checkin">حفظ التقييم</button>';
+  $("#view").innerHTML=h};
+function compressPhoto(file,cb){var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var w=360,h=Math.round(img.height*w/img.width),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);cb(c.toDataURL("image/jpeg",0.72))};img.onerror=function(){toast("تعذر فتح الصورة")};img.src=r.result};r.readAsDataURL(file)}
+
+/* ================= clinics ================= */
+V.clinics=function(pr){
+  var f=pr.filter||"",q=(pr.q||"").trim(),p=S.profile;
+  var list=CLINICS.filter(function(c){if(f==="women"&&!c.women)return false;if(f==="today"&&!c.today)return false;if(f&&SERVICES[f]&&!has(c.services,f))return false;if(q&&(c.name+c.area+c.docs.map(function(d){return d[1]}).join(" ")+c.services.map(function(s){return SERVICES[s][0]}).join(" ")).indexOf(q)<0)return false;return true});
+  if(f==="near")list.sort(function(a,b){return a.km-b.km});
+  var h=topbar("العيادات",{back:false,right:'<span class="small muted">📍 '+esc(p.city)+'</span>'});
+  h+='<div class="demo">نسخة تجريبية: هذه عيادات أمثلة وليست حقيقية، والحجز لا يصل إلى أي عيادة.</div>';
+  h+='<form id="csearch"><input type="search" id="cq" placeholder="عيادة، طبيبة، أو خدمة مثل ليزر" value="'+esc(q)+'"></form>';
+  h+='<div class="chips scroll">'+[["women","طبيبات فقط"],["near","قريب مني"],["today","متاح اليوم"],["laser","ليزر"],["derm","استشارة جلدية"],["hairTx","شعر"]].map(function(c){return '<button class="chip" data-cfilter="'+c[0]+'" aria-pressed="'+(f===c[0])+'">'+c[1]+'</button>'}).join("")+'</div>';
+  var hint=(p.concerns||[]).slice(0,2).map(function(c){return lbl(CONCERNS,c)}).concat(lbl(SKIN,p.skin)?["بشرة "+lbl(SKIN,p.skin)]:[]).join(" · ");
+  h+='<div class="card pink small">'+ICON.sparkle.replace('<svg','<svg width="16" height="16"')+' مقترحة لكِ حسب ملفك: <b>'+esc(hint)+'</b></div>';
+  h+=list.map(function(c){return '<div class="card clinic"><div class="stack tight"><b style="font-size:1.05rem">'+esc(c.name)+'</b><span class="xs muted">'+esc(c.area)+' · '+c.km+' كم · ★ '+c.rate+' ('+c.n+' تقييماً موثّقاً)</span><div class="chips">'+c.tags.map(function(t){return '<span class="tag '+(t.indexOf("الجواز")>-1?"green":"")+'">'+esc(t.replace("يقرأ الجواز","يستقبل ملفك"))+'</span>'}).join("")+'</div><div class="row between"><button class="sm" data-clinic="'+c.id+'">احجزي</button><span class="xs muted">السعر عند العيادة</span></div></div><div class="art '+c.art+'"><i></i></div></div>'}).join("")||'<div class="card dashed small">لا توجد نتائج. جربي كلمة أخرى.</div>';
+  h+='<button class="ghost" data-go="clinicView">كيف ترى العيادة ملفك؟ (عرض تجريبي)</button>';
+  $("#view").innerHTML=h;
+};
+var bk={};
+V.clinic=function(pr){
+  var c=clinicById(pr.id);if(!c){back();return}
+  if(bk.clinic!==c.id)bk={clinic:c.id,doc:c.docs[0][1],svc:c.services[0],date:dkey(addDays(new Date(),1)),time:"16:30",share:true};
+  var h='<div class="card hero" style="margin-top:12px;border-radius:20px;padding:0;overflow:hidden"><div class="row between" style="padding:12px"><button class="iconbtn" data-back aria-label="رجوع">'+ICON.back+'</button><span class="tag" style="background:rgba(255,255,255,.15);color:#fff">عيادة تجريبية</span></div><div style="height:46px;position:relative"><span style="position:absolute;bottom:-1px;right:24px;width:80px;height:70px;border-radius:40px 40px 0 0;background:var(--pink);opacity:.8"></span><span style="position:absolute;bottom:-1px;right:120px;width:60px;height:56px;border-radius:30px 30px 0 0;background:rgba(255,255,255,.16)"></span></div></div>';
+  h+='<div><h2>'+esc(c.name)+' <span style="color:var(--green)">✔</span></h2><span class="small muted">'+esc(c.area)+' · ★ '+c.rate+' · '+esc(c.desc)+'</span></div>';
+  h+='<div class="label">اختاري الطبيبة</div><div class="docs">'+c.docs.map(function(d){return '<button data-doc="'+esc(d[1])+'" aria-pressed="'+(bk.doc===d[1])+'"><span>'+esc(initial(d[0]))+'</span>'+esc(d[1])+'</button>'}).join("")+'</div>';
+  var last=S.treatments.filter(function(t){return t.clinic===c.id&&t.session}).slice(-1)[0];
+  h+='<div class="label">الخدمة</div><div class="stack tight">'+c.services.map(function(s){var sv=SERVICES[s],sess=last&&last.type===s&&last.session?last.session:null,title=sv[1]+(sess?" · "+sess.next:"");return '<button class="card row between" style="color:var(--ink);font-weight:400;'+(bk.svc===s?"border:2px solid var(--plum)":"")+'" data-svc="'+s+'"><span style="text-align:start"><b>'+esc(title)+'</b><br><span class="xs muted">'+sv[2]+' دقيقة'+(sess?" · مكملة لخطتك الحالية":"")+'</span></span><span class="xs muted">السعر عند العيادة</span></button>'}).join("")+'</div>';
+  var d0=new Date();h+='<div class="label">'+MONTHS[d0.getMonth()]+' '+d0.getFullYear()+'</div><div class="days">';
+  for(var i=1;i<=5;i++){var d=addDays(d0,i),k=dkey(d);h+='<button data-bdate="'+k+'" aria-pressed="'+(bk.date===k)+'">'+DAYS[d.getDay()]+'<b>'+d.getDate()+'</b></button>'}
+  h+='</div><div class="label">الوقت</div><div class="slots">'+["16:00","16:30","17:00","17:30","18:00","18:30"].map(function(t,i){var off=(i+parseD(bk.date).getDate())%4===3;return '<button data-btime="'+t+'" aria-pressed="'+(bk.time===t)+'"'+(off?" disabled":"")+'>'+time12(t)+'</button>'}).join("")+'</div>';
+  h+='<div class="card pink"><label class="switch" for="b-share"><span><b>شاركي ملفك الجمالي مع العيادة</b><br><span class="small muted">لهذه الزيارة فقط: نوع البشرة والحساسية والروتين وسجل العلاجات. يمكنك إلغاؤه في أي وقت.</span></span><input type="checkbox" id="b-share"'+(bk.share?" checked":"")+'></label></div><div style="height:70px"></div>';
+  h+='<div class="bookbar"><div class="in"><span class="small"><span class="xs muted">موعدك</span><br><b>'+DAYS[parseD(bk.date).getDay()]+' '+parseD(bk.date).getDate()+' · '+time12(bk.time)+' · '+esc(bk.doc)+'</b></span><button data-act="book">تأكيد الحجز</button></div></div>';
+  $("#view").innerHTML=h;
+};
+
+/* ================= treatments log ================= */
+V.treatments=function(pr){
+  var f=pr.f||"all",list=S.treatments.filter(function(t){return f==="all"||t.cat===f}).sort(function(a,b){return a.date<b.date?1:-1});
+  var h=topbar("سجل العلاجات",{right:'<button class="iconbtn fill" data-go="addTx" aria-label="إضافة علاج">'+ICON.plus+'</button>'});
+  h+='<div class="chips scroll">'+[["all","الكل"]].concat(TX_TYPES).map(function(c){return '<button class="chip" data-txf="'+c[0]+'" aria-pressed="'+(f===c[0])+'">'+c[1]+'</button>'}).join("")+'</div>';
+  if(!list.length)h+='<div class="card dashed small">لا توجد علاجات مسجلة. أضيفي علاجاتك السابقة (ليزر، تقشير، حقن) حتى لو كانت خارج رونق، لتكون في ملفك عند أي عيادة.</div>';
+  h+='<div class="tl">'+list.map(function(t){var cl=t.source==="clinic";return '<div class="item"><span class="dot'+(cl?"":" self")+'"></span><div class="card stack tight'+(cl?"":" dashed")+'"><div class="row between"><span class="xs muted">'+fmt(t.date)+' '+parseD(t.date).getFullYear()+'</span><span class="tag '+(cl?"green":"")+'">'+(cl?"موثّق من العيادة":"أضفتِه بنفسك")+'</span></div><b>'+esc(t.title)+(t.session?" · الجلسة "+t.session.n+" من "+t.session.of:"")+'</b><span class="small muted">'+esc(t.place||"")+(t.doctor?" · "+esc(t.doctor):"")+'</span>'+
+    ((t.material||t.notes&&t.notes.length)?'<div class="chips">'+(t.material?'<span class="tag plum">'+esc(t.material)+(t.amount?" "+esc(t.amount):"")+'</span>':'')+(t.notes||[]).map(function(n){return '<span class="tag pink">'+esc(n)+'</span>'}).join("")+'</div>':'')+(cl?'':'<button class="danger xs" style="align-self:flex-start" data-act="del-tx" data-id="'+t.id+'">حذف</button>')+'</div></div>'}).join("")+'</div>';
+  $("#view").innerHTML=h;
+};
+V.addTx=function(){
+  var h=topbar("إضافة علاج");
+  h+='<div class="card stack"><label class="field" for="x-cat">النوع<select id="x-cat">'+TX_TYPES.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join("")+'</select></label>'+
+    '<label class="field" for="x-title">اسم العلاج<input type="text" id="x-title" maxlength="60" placeholder="مثال: فيلر شفايف، ليزر إزالة شعر"></label>'+
+    '<label class="field" for="x-place">المكان<input type="text" id="x-place" maxlength="60" placeholder="اسم العيادة أو «خارج التطبيق»"></label>'+
+    '<div class="row"><label class="field grow" for="x-date">التاريخ<input type="date" id="x-date" value="'+dkey()+'"></label><label class="field grow" for="x-mat">المادة أو الكمية (اختياري)<input type="text" id="x-mat" maxlength="40"></label></div>'+
+    '<label class="field" for="x-notes">ملاحظات<input type="text" id="x-notes" maxlength="100" placeholder="مثال: احمرار يومين"></label></div>'+
+    '<p id="x-err" class="small" style="color:var(--red)"></p><button data-act="save-tx">حفظ في سجلي</button>';
+  $("#view").innerHTML=h};
+
+/* ================= clinic side (demo of the patient file) ================= */
+var cs={type:"peel",mat:"حمض الماندليك",amt:"40٪",ins:{sun:true,stop:true,repair:true,makeup:false},next:21};
+V.clinicView=function(){
+  var p=S.profile,r=routine(),tx=S.treatments.slice().sort(function(a,b){return a.date<b.date?1:-1});
+  var warn=[];S.shelf.forEach(function(x){if(x.status!=="paused"&&hasAny(x.act,["retinol","aha","bha"]))warn.push("سجّلت المريضة في روتينها استخدام "+x.name+" ("+x.act.map(function(a){return lbl(ACTIVES,a)}).join("، ")+")"+(x.when==="pm"||x.when==="both"?" مساءً":"")+".")});
+  if(!warn.length&&p.sens&&p.sens.length)warn.push("لدى المريضة حساسية مسجلة من: "+p.sens.map(function(s){return lbl(SENS,s)}).join("، ")+".");
+  var h='<div class="row between" style="padding-top:14px"><button class="sm soft" data-back>'+ICON.back.replace('<svg','<svg width="16" height="16"')+' رجوع إلى رونق</button><span class="demo">عرض تجريبي: هكذا ستبدو شاشة العيادة عند مشاركة ملفك</span></div>';
+  h+='<div class="clinicside"><aside class="side"><div class="logo">رَوْنَق</div><div class="xs" style="opacity:.75;margin-bottom:14px">للعيادات · عيادة لُجين للجلدية</div>'+
+    '<div class="nav on">'+ICON.user+' ملف المريضة</div><div class="nav">'+ICON.cal+' مواعيد اليوم</div><div class="nav">'+ICON.log+' المريضات</div><div class="nav">'+ICON.chart+' التقارير</div>'+
+    '<div style="flex:1"></div><div class="row" style="background:rgba(255,255,255,.1);border-radius:12px;padding:10px;flex-wrap:nowrap"><span class="avatar" style="background:var(--pink);color:var(--plum-deep)">ر</span><span><b>د. ريم</b><br><span class="xs" style="opacity:.75">أخصائية جلدية</span></span></div></aside>';
+  h+='<div class="cs-main"><div class="stack"><div class="row between"><h2 style="font-size:1.6rem;color:var(--plum)">ملف المريضة</h2><span class="tag green">وصول مؤقت حتى '+time12(pad((new Date().getHours()+2)%24)+":"+pad(new Date().getMinutes()))+'</span></div>'+
+    '<div class="card row" style="flex-wrap:nowrap"><span class="avatar" style="width:60px;height:60px;font-size:1.4rem">'+esc(initial(p.name))+'</span><div class="grow"><b style="font-size:1.15rem">'+esc(p.name)+'</b><br><span class="small muted">بشرة '+esc(lbl(SKIN,p.skin))+((p.concerns||[]).length?" · "+p.concerns.map(function(c){return lbl(CONCERNS,c)}).join("، "):"")+' · '+esc(p.age||"")+' · '+esc(p.city)+'</span></div>'+((p.sens||[]).length?'<div class="stack tight" style="align-items:flex-end"><span class="xs" style="color:var(--red);font-weight:700">الحساسية</span><div class="chips">'+p.sens.map(function(s){return '<span class="tag red">'+lbl(SENS,s)+'</span>'}).join("")+'</div></div>':'')+'</div>'+
+    (warn.length?'<div class="card amber stack tight"><b style="color:var(--amber)">⚠ معلومة للتأكد قبل الجلسة</b>'+warn.map(function(w){return '<p class="small">'+esc(w)+'</p>'}).join("")+'<p class="small">القرار الطبي للطبيبة.</p></div>':'')+
+    '<div class="card stack tight"><h3>سجل العلاجات</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>العلاج</th><th>المادة / الكمية</th><th>الجهة</th><th>المصدر</th></tr></thead><tbody>'+(tx.length?tx.map(function(t){return '<tr><td>'+fmt(t.date)+'</td><td><b>'+esc(t.title)+(t.session?" · "+t.session.n+" من "+t.session.of:"")+'</b></td><td>'+esc((t.material||"—")+(t.amount?" "+t.amount:""))+'</td><td>'+esc(t.place||"")+(t.doctor?" · "+esc(t.doctor):"")+'</td><td><span class="tag '+(t.source==="clinic"?"green":"")+'">'+(t.source==="clinic"?"موثّق":"من المريضة")+'</span></td></tr>'}).join(""):'<tr><td colspan="5" class="muted">لا توجد علاجات مسجلة بعد</td></tr>')+'</tbody></table></div></div>'+
+    '<div class="card stack tight"><h3>روتينها الحالي</h3><div class="chips">'+r.am.concat(r.pm).filter(function(x,i,a){return a.map(function(y){return y.prodName||y.t}).indexOf(x.prodName||x.t)===i}).map(function(x){return '<span class="tag '+(x.paused?"red":"plum")+'" style="font-size:.84rem;padding:4px 12px">'+esc(x.prodName||x.t)+(x.paused?" · موقوف":"")+'</span>'}).join("")+'</div></div>'+
+    (S.privacy.hidePhotos?'<div class="card small muted">صور قبل/بعد مخفية عن العيادات بطلب المريضة.</div>':(S.photos.length?'<div class="card stack tight"><h3>صور قبل/بعد</h3><div class="photos" style="max-width:300px">'+[S.photos[0],S.photos[S.photos.length-1]].map(function(x){return '<div class="photo"><img alt="" src="'+x.src+'"><span class="cap">'+fmt(x.date)+'</span></div>'}).join("")+'</div></div>':''))+'</div>';
+  h+='<div class="card stack"><div><h2 style="color:var(--plum)">سجّلي جلسة اليوم</h2><p class="small muted">خيارات جاهزة ليأخذ التسجيل أقل وقت</p></div>'+
+    '<div class="label">نوع الجلسة</div><div class="chips">'+[["peel","تقشير"],["laser","ليزر"],["inject","حقن"],["consult","استشارة"]].map(function(t){return '<button class="chip" data-cs-type="'+t[0]+'" aria-pressed="'+(cs.type===t[0])+'">'+t[1]+(t[0]==="peel"&&cs.type==="peel"?" · "+peelNext().n+" من 4":"")+'</button>'}).join("")+'</div>'+
+    '<div class="row"><label class="field grow" for="cs-mat">المادة / المنتج<input type="text" id="cs-mat" value="'+esc(cs.mat)+'"></label><label class="field" style="width:120px" for="cs-amt">التركيز / الكمية<input type="text" id="cs-amt" value="'+esc(cs.amt)+'"></label></div>'+
+    '<div class="label">تعليمات بعد الجلسة</div><div class="stack tight">'+[["sun","لا تعرّض للشمس ٤٨ ساعة"],["stop","إيقاف المقشر والريتينول ٧ أيام"],["repair","مرطب مرمّم مرتين يومياً"],["makeup","بدون مكياج ٢٤ ساعة"]].map(function(x){return '<label class="row" style="flex-wrap:nowrap" for="cs-'+x[0]+'"><input class="check" type="checkbox" id="cs-'+x[0]+'" data-cs-ins="'+x[0]+'"'+(cs.ins[x[0]]?" checked":"")+'><span>'+x[1]+'</span></label>'}).join("")+'</div>'+
+    '<div class="label">الجلسة القادمة</div><div class="chips">'+[[14,"بعد أسبوعين"],[21,"بعد ٣ أسابيع"],[28,"بعد ٤ أسابيع"],[0,"لا يوجد"]].map(function(x){return '<button class="chip" data-cs-next="'+x[0]+'" aria-pressed="'+(cs.next===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'+
+    '<div class="card pink small">التعليمات تُضاف إلى روتين '+esc(p.name)+' تلقائياً وتصلها كتذكيرات، ويُحجز لها الموعد القادم.</div><button data-act="cs-save">حفظ وإرسال إلى '+esc(p.name)+'</button><p class="xs muted">في هذا العرض التجريبي، الحفظ يضيف الجلسة إلى سجلك ويعدّل روتينك كما ستفعل العيادة.</p></div></div></div>';
+  $("#view").innerHTML=h;
+};
+function peelNext(){var prev=S.treatments.filter(function(t){return t.type==="peel"&&t.source==="clinic"&&t.session}).length;return {n:Math.min(prev+1,4),of:4}}
+function saveSession(){
+  cs.mat=$("#cs-mat").value.trim();cs.amt=$("#cs-amt").value.trim();var today=dkey(),names={peel:"تقشير كيميائي",laser:"ليزر",inject:"حقن",consult:"استشارة"},cats={peel:"peel",laser:"laser",inject:"inject",consult:"consult"};
+  var notes=[],sess=cs.type==="peel"?peelNext():null;
+  if(cs.ins.sun)notes.push("لا شمس ٤٨ ساعة");
+  if(cs.ins.stop){var until=dkey(addDays(new Date(),7));["exfoliant","act-aha","act-bha","act-retinol"].forEach(function(k){S.pauses[k]=until;S.pauses[k+"@from"]=today});notes.push("إيقاف المقشر ٧ أيام")}
+  if(cs.ins.repair)notes.push("مرطب مرمّم");if(cs.ins.makeup)notes.push("بدون مكياج ٢٤ ساعة");
+  S.treatments.push({id:uid(),date:today,cat:cats[cs.type],type:cs.type,title:names[cs.type],place:"عيادة لُجين للجلدية",clinic:"lujain",doctor:"د. ريم",material:cs.mat,amount:cs.amt,notes:notes,source:"clinic",session:sess?{n:sess.n,of:4,next:"الجلسة "+Math.min(sess.n+1,4)+" من 4"}:null});
+  var text=[];if(cs.ins.stop)text.push("أوقفنا المقشر والريتينول ٧ أيام بعد الجلسة، وسيعودان إلى روتينك تلقائياً في "+fmt(addDays(new Date(),8))+".");if(cs.ins.sun)text.push("تجنبي الشمس المباشرة ٤٨ ساعة وجددي الواقي.");if(cs.ins.repair)text.push("استخدمي مرطباً مرمماً صباحاً ومساءً.");if(cs.ins.makeup)text.push("لا مكياج لمدة ٢٤ ساعة.");
+  if(text.length)S.clinicNotes.push({clinic:"عيادة لُجين",by:"د. ريم",text:text.join(" "),until:dkey(addDays(new Date(),14)),repair:!!cs.ins.repair});
+  if(cs.next){var nd=addDays(new Date(),cs.next);S.appointments.push({id:uid(),date:dkey(nd),time:"16:30",clinic:"lujain",doctor:"د. ريم",title:names[cs.type]+(sess&&sess.n<4?" · الجلسة "+(sess.n+1)+" من 4":""),svc:cs.type})}
+  S.access.push({id:uid(),clinic:"عيادة لُجين للجلدية",doctor:"د. ريم",date:today,until:dkey(addDays(new Date(),cs.next||1)),active:true,note:"متابعة بعد الجلسة"});
+  save();toast("وصلت التعليمات إلى روتينك ✓");stack=[];go("routine",{},true)}
+
+/* ================= privacy ================= */
+V.privacy=function(){
+  var h=topbar("خصوصية ملفي",{back:true});
+  h+='<div class="card hero row" style="flex-wrap:nowrap"><span class="iconbtn" style="background:rgba(255,255,255,.14);border:0;color:#fff;display:grid;place-items:center">'+ICON.shield+'</span><div class="grow"><b>ملفك ملكك، وأنتِ من تقررين</b><p class="small muted">في هذه النسخة التجريبية يُحفظ كل شيء على هاتفك فقط، داخل المتصفح. لا نرسله إلى أي خادم، ولا نبيع بياناتك لأي جهة.</p></div></div>';
+  if(S.profile){
+    h+='<div class="card divide"><label class="switch" for="pv-photos"><span><b>إخفاء صور قبل/بعد عن العيادات</b><br><span class="small muted">تشاهدينها أنتِ فقط، إلا إذا سمحتِ</span></span><input type="checkbox" id="pv-photos"'+(S.privacy.hidePhotos?" checked":"")+'></label>'+
+      '<label class="switch" for="pv-anon"><span><b>مشاركة بيانات بدون اسم</b><br><span class="small muted">لتحسين الاقتراحات في النسخة الرسمية. لا يُرسل شيء في هذه النسخة.</span></span><input type="checkbox" id="pv-anon"'+(S.privacy.anon?" checked":"")+'></label>'+
+      '<label class="switch" for="pv-consent"><span><b>عروض العيادات مستقبلاً</b><br><span class="small muted">'+(S.profile.consent?"موافقة":"غير موافقة")+'</span></span><input type="checkbox" id="pv-consent"'+(S.profile.consent?" checked":"")+'></label></div>';
+    h+='<div class="row between"><button class="ghost" data-act="export">تنزيل نسخة من ملفي</button><button class="danger" data-act="del-ask">حذف حسابي</button></div><div id="pv-out"></div>';
+  }
+  h+='<div class="card stack small"><div><b>ماذا نحفظ؟</b><br>اسمك أو لقبك، وعمرك التقريبي، ومدينتك، ونوع بشرتك وشعرك، وحساسيتك، ورفّ منتجاتك، وعلاجاتك ومواعيدك، وتقييماتك وصورك إن أضفتِها.</div><div><b>متى تصلنا أي معلومة؟</b><br>فقط عندما ترسلين رأيك بنفسك من «شاركينا رأيك»، وسترين الرسالة كاملة قبل إرسالها.</div><div><b>العيادات</b><br>لا توجد عيادات في هذه النسخة. إذا أضفناها لاحقاً، فلن يُشارك ملفك مع أي عيادة إلا بموافقتك.</div><div><b>تنبيه</b><br>رونق يقترح روتيناً عاماً ولا يشخّص ولا يصف علاجاً. أي حالة مستمرة أو شديدة تحتاج إلى طبيبة.</div></div>';
+  $("#view").innerHTML=h;
+};
+
+/* ================= me ================= */
+V.me=function(){var p=S.profile;
+  var h=topbar("ملفي");
+  h+='<div class="card row" style="flex-wrap:nowrap"><span class="avatar" style="width:56px;height:56px;font-size:1.3rem">'+esc(initial(p.name))+'</span><div class="grow"><b style="font-size:1.1rem">'+esc(p.name)+'</b><br><span class="small muted">📍 '+esc(p.city)+(p.age?" · "+esc(p.age):"")+'</span></div><button class="sm soft" data-act="edit">تعديل</button></div>';
+  h+='<div class="card stack tight small"><div>البشرة: <b>'+esc(lbl(SKIN,p.skin))+'</b>'+((p.concerns||[]).length?" · "+p.concerns.map(function(c){return esc(lbl(CONCERNS,c))}).join("، "):"")+'</div><div>الحساسية: <b>'+(((p.sens||[]).map(function(c){return esc(lbl(SENS,c))}).join("، "))||"لا شيء")+'</b></div><div>الشعر: <b>'+esc(lbl(HAIR,p.hair))+'</b>'+((p.hairIssues||[]).length?" · "+p.hairIssues.map(function(c){return esc(lbl(HAIR_ISSUES,c))}).join("، "):"")+'</div></div>';
+  h+='<div class="card stack"><h3>الدورة الشهرية (اختياري)</h3><p class="xs muted">تظهر الأيام المتوقعة في التقويم فقط، وتبقى على هاتفك.</p><div class="row"><label class="field grow" for="me-clast">بداية آخر دورة<input type="date" id="me-clast" value="'+esc(p.cycle?p.cycle.last:"")+'"></label><label class="field" style="width:110px" for="me-clen">طولها<input type="number" id="me-clen" min="20" max="40" value="'+(p.cycle?p.cycle.len:28)+'"></label></div><div class="row"><button class="sm" data-act="save-cycle">حفظ</button>'+(p.cycle?'<button class="sm danger" data-act="clear-cycle">إيقاف</button>':'')+'</div></div>';
+  h+='<div class="stack tight"><button class="ghost" data-go="privacy">الخصوصية والبيانات</button><button class="ghost" data-go="feedback">شاركينا رأيك</button></div>';
+  h+='<div class="card stack small"><b>أضيفي رونق إلى الشاشة الرئيسية</b><span><b>آيفون (Safari):</b> زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</span><span><b>أندرويد (Chrome):</b> القائمة ⋮ ثم «إضافة إلى الشاشة الرئيسية».</span><span class="muted">افتحيه دائماً من المتصفح نفسه حتى تجدي بياناتك.</span></div>';
+  if(!storageOK)h+='<div class="card amber small">متصفحك لا يسمح بالحفظ (ربما بسبب التصفح الخاص)، وستُفقد بياناتك عند إغلاق الصفحة.</div>';
+  $("#view").innerHTML=h};
+
+/* ================= occasion ================= */
+var OCC={wedding:"زفافي",malka:"الملكة",friend:"زفاف قريبة أو صديقة",eid:"العيد",grad:"تخرج",other:"مناسبة أخرى"};
+function occSteps(type){var bride=type==="wedding"||type==="malka";return [
+ {d:30,t:"التزمي بروتين واحد",x:"لا تجربي منتجات جديدة بعد اليوم، وركزي على الغسول والمرطب والواقي يومياً."},
+ {d:28,t:"موعد طبيبة جلدية أو تنظيف بشرة",x:"آخر وقت مناسب لجلسة علاج أو تنظيف عميق.",only:bride},
+ {d:21,t:"قص أطراف الشعر والصبغة",x:"إن أردتِ الصبغة فلتكن الآن، لا قبل المناسبة بأيام."},
+ {d:14,t:"تقشير لطيف مرتين في الأسبوع",x:"يمنح البشرة نضارة. توقفي عنه قبل المناسبة بثلاثة أيام."},
+ {d:10,t:"حمّام زيت وماسك للشعر",x:"كرريه كل ثلاثة أيام حتى المناسبة."},
+ {d:7,t:"ماسكات ترطيب ونوم كافٍ",x:"ماسك ترطيب كل يومين، والكثير من الماء، وقللي الملح والسكر."},
+ {d:4,t:"إزالة الشعر بالشمع أو الحلاوة",x:"قبلها بأيام حتى يزول الاحمرار."},
+ {d:3,t:"تحديد الحواجب وآخر تقشير",x:"بعدها لا تقشير ولا منتج جديد."},
+ {d:2,t:"الحناء",x:"قبل المناسبة بيومين ليكون لونها داكناً وثابتاً ليلتها."},
+ {d:1,t:"ليلة هادئة",x:"ماسك ترطيب، ومرطب شفاه، ونوم مبكر."},
+ {d:0,t:"يوم المناسبة",x:"غسول لطيف، ومرطب، وواقي، وبرايمر قبل المكياج. خذي معك مناديل وبخاخ تثبيت بسبب الحر."}
+].filter(function(s){return s.only!==false})}
+V.occasion=function(){var o=S.occasion,h=topbar("خطة المناسبة",{sub:"زفاف أو ملكة أو عيد؟ خطة يوماً بيوم"});
+  if(!o){h+='<div class="card stack"><label class="field" for="o-type">نوع المناسبة<select id="o-type">'+Object.keys(OCC).map(function(k){return '<option value="'+k+'">'+OCC[k]+'</option>'}).join("")+'</select></label><label class="field" for="o-date">التاريخ<input type="date" id="o-date" value="'+dkey(addDays(new Date(),30))+'" min="'+dkey()+'"></label><button data-act="occ-save">أنشئي الخطة</button></div>'}
+  else{var date=parseD(o.date),left=diffDays(new Date(),date),steps=occSteps(o.type),cur=null;steps.forEach(function(s){if(s.d>=left&&(cur===null||s.d<cur))cur=s.d});
+    h+='<div class="card hero row between"><span><b>'+esc(o.label)+'</b><br><span class="small muted">'+fmtLong(date)+'</span></span><b style="font-size:1.5rem">'+(left>=0?"بقي "+left+" يوماً":"انتهت")+'</b></div>';
+    if(left>30)h+='<div class="card small">تبدأ الخطة قبل المناسبة بشهر، أي من '+fmt(addDays(date,-30))+'. حتى ذلك الحين تابعي روتينك المعتاد.</div>';
+    h+='<div class="card stack">'+steps.map(function(s){var past=s.d>left,now=s.d===cur;return '<div class="row" style="flex-wrap:nowrap;align-items:flex-start;'+(past?"opacity:.5":"")+'"><span class="datebox" style="'+(now?"background:var(--plum);color:var(--plum-ink)":"")+'"><span>'+(s.d===0?"اليوم":"قبل")+'</span><b>'+(s.d===0?"★":s.d)+'</b></span><span class="grow"><b>'+esc(s.t)+'</b> <span class="xs muted">'+fmt(addDays(date,-s.d))+'</span><br><span class="small muted">'+esc(s.x)+'</span></span></div>'}).join("")+'</div><button class="ghost" data-act="occ-clear">غيّري المناسبة</button>'}
+  $("#view").innerHTML=h};
+
+/* ================= feedback ================= */
+var fb={stars:0};
+V.feedback=function(){var h=topbar("شاركينا رأيك",{sub:"نسخة تجريبية لمدة شهر، ورأيك يحدد شكل التطبيق النهائي"});
+  h+='<div class="card stack"><b>كم تقيّمين رونق؟</b><div class="row" style="direction:ltr;justify-content:flex-end">'+[1,2,3,4,5].map(function(i){return '<button class="iconbtn" data-star="'+i+'" style="'+(i<=fb.stars?"background:var(--amber-soft);color:var(--amber)":"")+'" aria-label="'+i+' من 5">★</button>'}).join("")+'</div>'+
+  '<label class="field" for="fb-like">ما الذي أعجبك؟<textarea id="fb-like" maxlength="600">'+esc(fb.like||"")+'</textarea></label><label class="field" for="fb-miss">ما الذي ينقصه أو لم يعجبك؟<textarea id="fb-miss" maxlength="600">'+esc(fb.miss||"")+'</textarea></label>'+
+  '<label class="field" for="fb-best">أكثر ميزة استخدمتِها<select id="fb-best"><option value="">اختاري</option>'+["الروتين اليومي","روتين الشعر","رف المنتجات","التقويم","المساعدة","تقدّم البشرة","سجل العلاجات","خطة المناسبة"].map(function(x){return '<option'+(fb.best===x?" selected":"")+'>'+x+'</option>'}).join("")+'</select></label>'+
+  '<label class="field" for="fb-clinic">لو أضفنا لاحقاً حجز العيادات، هل ستستخدمينه؟<select id="fb-clinic"><option value="">اختاري</option><option>نعم</option><option>ربما</option><option>لا</option></select></label>'+
+  '<label class="switch" for="fb-prof"><span class="small">إرفاق ملخص ملفي (المدينة، البشرة، الشعر، الاهتمامات، الموافقة على العروض)</span><input type="checkbox" id="fb-prof" checked></label><button data-act="fb-preview">معاينة الرسالة قبل الإرسال</button></div><div id="fb-out"></div>';
+  $("#view").innerHTML=h};
+function fbText(){var p=S.profile,days=Object.keys(S.checks).filter(function(k){return (S.checks[k]||[]).length}).length;
+  var t="رأيي في رونق 🌸\nالتقييم: "+(fb.stars?fb.stars+"/5":"بدون")+"\n";if(fb.like)t+="أعجبني: "+fb.like+"\n";if(fb.miss)t+="ينقصه: "+fb.miss+"\n";if(fb.best)t+="أكثر ميزة استخدمتها: "+fb.best+"\n";if(fb.clinic)t+="سأستخدم حجز العيادات: "+fb.clinic+"\n";
+  t+="أيام استخدام الروتين: "+days+" · منتجات الرف: "+S.shelf.length+" · العلاجات المسجلة: "+S.treatments.length+"\n";
+  if(fb.prof)t+="—\nملفي: "+p.city+(p.age?"، "+p.age:"")+"\nالبشرة: "+lbl(SKIN,p.skin)+"\nالشعر: "+lbl(HAIR,p.hair)+"\nالاهتمامات: "+((p.interests||[]).map(function(c){return lbl(INTERESTS,c)}).join("، ")||"لم أحدد")+"\nموافقة على عروض العيادات: "+(p.consent?"نعم":"لا");return t}
+var OWNER_WA="";
+
+/* ================= events ================= */
+function curParams(){return route.params||{}}
+function rerender(extra){var p=curParams();for(var k in extra)p[k]=extra[k];route.params=p;render()}
+document.addEventListener("click",function(e){
+  var el=e.target.closest("button,a,[data-go]");if(!el)return;var D=el.dataset;
+  if("back" in D){back();return}
+  if(D.go){var params={};if(D.tab)params.tab=D.tab;if(D.date){params.date=D.date;params.month=D.date}if(D.filter)params.filter=D.filter;if(D.id)params.id=D.id;
+    if(el.closest("#tabs")){stack=[];route={name:D.go,params:params};render();window.scrollTo(0,0);return}
+    go(D.go,params,!!D.replace);return}
+  if(D.tabSet){rerender({tab:D.tabSet});return}
+  if(D.cal){rerender({month:D.cal,date:D.cal});return}
+  if(D.day){rerender({date:D.day});return}
+  if(D.shelf){rerender({f:D.shelf});return}
+  if(D.prod){go("product",{id:D.prod});return}
+  if(D.suggest!=null){addFromSuggestion(+D.suggest);if(route.name==="product"){back()}else render();return}
+  if(D.ask){ask(D.ask);return}
+  if(D.range){rerender({range:+D.range});return}
+  if(D.cfilter){var cur=curParams().filter;rerender({filter:cur===D.cfilter?"":D.cfilter});return}
+  if(D.clinic){go("clinic",{id:D.clinic});return}
+  if(D.doc){bk.doc=D.doc;render();return}
+  if(D.svc){bk.svc=D.svc;render();return}
+  if(D.bdate){bk.date=D.bdate;render();return}
+  if(D.btime){bk.time=D.btime;render();return}
+  if(D.txf){rerender({f:D.txf});return}
+  if(D.star){fb.like=$("#fb-like").value;fb.miss=$("#fb-miss").value;fb.best=$("#fb-best").value;fb.stars=+D.star;render();return}
+  if(D.csType){cs.type=D.csType;cs.mat=$("#cs-mat").value;cs.amt=$("#cs-amt").value;render();return}
+  if(D.csNext!=null){cs.next=+D.csNext;cs.mat=$("#cs-mat").value;cs.amt=$("#cs-amt").value;render();return}
+  if(D.done){S.weekly[D.done]=dkey();save();toast("تم التسجيل ✓");render();return}
+  var a=D.act;if(!a)return;
+  if(a==="start"){ob={step:0,d:{concerns:[],sens:[],hairIssues:[],interests:[]}};route={name:"onboard"};render();return}
+  if(a==="restore-open"){$("#restore").hidden=false;$("#restore-text").focus();return}
+  if(a==="restore"){try{var o=JSON.parse($("#restore-text").value);if(!o.profile)throw 0;var b=blank();for(var k in b)if(!(k in o))o[k]=b[k];S=o;save();stack=[];route={name:"home"};render();toast("تمت استعادة ملفك ✓")}catch(err){toast("النص غير صالح. انسخيه كاملاً من «تنزيل نسخة من ملفي»")}return}
+  if(a==="ob-next"){var er=obCollect();if(er){$("#ob-err").textContent=er;return}if(ob.step<4){ob.step++;render();window.scrollTo(0,0)}else obFinish();return}
+  if(a==="ob-back"){obCollect();ob.step--;render();return}
+  if(a==="edit"){var p=S.profile;ob={step:0,editing:true,d:{name:p.name,age:p.age,city:p.city,skin:p.skin,concerns:(p.concerns||[]).slice(),sens:(p.sens||[]).slice(),hair:p.hair,hairIssues:(p.hairIssues||[]).slice(),interests:(p.interests||[]).slice(),consent:p.consent,cycleOn:!!p.cycle,cLast:p.cycle?p.cycle.last:"",cLen:p.cycle?p.cycle.len:28}};$("#tabs").hidden=true;route={name:"onboard"};stack=[{name:"me",params:{}}];V.onboard();return}
+  if(a==="scan-cam"){$("#codeCam").click();return}
+  if(a==="scan-file"){$("#codeFile").click();return}
+  if(a==="code-lookup"){lookupCode($("#p-code").value);return}
+  if(a==="hairlog"){S.hairLog.push(dkey());save();toast("سجلناه. تابعي أسبوعياً");render();return}
+  if(a==="save-prod"){var name=$("#p-name").value.trim();if(!name){$("#p-err").textContent="اكتبي اسم المنتج";return}
+    var bc=digits($("#p-code").value);var obj={barcode:bc,name:name,brand:$("#p-brand").value.trim(),cat:$("#p-cat").value,step:$("#p-step").value,when:$("#p-when").value,opened:$("#p-opened").value||dkey(),months:+$("#p-months").value||6,frag:$("#p-frag").checked,act:$$('input[name=act]:checked').map(function(i){return i.value}),sens:$$('input[name=psens]:checked').map(function(i){return i.value})};
+    var ex=D.id?S.shelf.filter(function(x){return x.id===D.id})[0]:null;if(ex){for(var k2 in obj)ex[k2]=obj[k2]}else{obj.id=uid();obj.status="active";S.shelf.push(obj)}
+    if(bc)S.known[bc]={name:obj.name,brand:obj.brand,cat:obj.cat,step:obj.step,months:obj.months,frag:obj.frag,act:obj.act,sens:obj.sens};
+    save();var c=conflictsOf(ex||obj);toast(c.length?"أُضيف، مع تنبيه: راجعي تفاصيله":"تم الحفظ ✓");stack.pop();route={name:"shelf",params:{}};render();return}
+  if(a==="toggle-prod"){var pp=S.shelf.filter(function(x){return x.id===D.id})[0];pp.status=pp.status==="paused"?"active":"paused";save();render();return}
+  if(a==="del-prod"){S.shelf=S.shelf.filter(function(x){return x.id!==D.id});save();toast("حُذف من الرف");back();return}
+  if(a==="save-checkin"){var ci={date:dkey(),pig:+$("#ci-pig").value,hyd:+$("#ci-hyd").value,calm:+$("#ci-calm").value,pores:+$("#ci-pores").value};S.checkins=S.checkins.filter(function(x){return x.date!==ci.date});S.checkins.push(ci);save();toast("تم حفظ التقييم: "+score(ci)+" من 100");stack.pop();route={name:"progress",params:{}};render();return}
+  if(a==="photo-cam"){$("#photoCam").click();return}
+  if(a==="photo-file"){$("#photoFile").click();return}
+  if(a==="del-photos"){S.photos=[];save();render();return}
+  if(a==="book"){var cl=clinicById(bk.clinic),sv=SERVICES[bk.svc],lastS=S.treatments.filter(function(t){return t.clinic===cl.id&&t.type===bk.svc&&t.session}).slice(-1)[0];
+    S.appointments.push({id:uid(),date:bk.date,time:bk.time,clinic:cl.id,doctor:bk.doc,title:sv[1]+(lastS?" · "+lastS.session.next:""),svc:bk.svc});
+    if(bk.share)S.access.push({id:uid(),clinic:cl.name,doctor:bk.doc,date:dkey(),until:dkey(addDays(parseD(bk.date),1)),active:true,note:"مشاركة للزيارة"});
+    save();toast("تم الحجز التجريبي ✓");stack=[];route={name:"calendar",params:{date:bk.date,month:bk.date}};render();window.scrollTo(0,0);return}
+  if(a==="save-tx"){var tt=$("#x-title").value.trim();if(!tt){$("#x-err").textContent="اكتبي اسم العلاج";return}
+    S.treatments.push({id:uid(),date:$("#x-date").value||dkey(),cat:$("#x-cat").value,type:$("#x-cat").value,title:tt,place:$("#x-place").value.trim()||"خارج التطبيق",material:$("#x-mat").value.trim(),notes:$("#x-notes").value.trim()?[$("#x-notes").value.trim()]:[],source:"self"});save();toast("أُضيف إلى سجلك");back();return}
+  if(a==="del-tx"){S.treatments=S.treatments.filter(function(t){return t.id!==D.id});save();render();return}
+  if(a==="cs-save"){saveSession();return}
+  if(a==="revoke"){S.access.forEach(function(x){if(x.id===D.id)x.active=false});save();toast("تم إلغاء الوصول");render();return}
+  if(a==="export"){var copy=JSON.parse(JSON.stringify(S));copy.photos=[];var txt=JSON.stringify(copy);
+    var showTxt=function(){$("#pv-out").innerHTML='<div class="card stack tight"><p class="small">انسخي هذا النص واحفظيه في ملاحظاتك. يمكنك استعادته من شاشة البداية على أي هاتف (الصور غير مشمولة).</p><textarea id="pv-json" dir="ltr" readonly></textarea><button class="sm" data-act="copy-json">نسخ</button></div>';$("#pv-json").value=txt};
+    try{window.claude.use("downloads").then(function(dl){if(!dl)return showTxt();dl.save({filename:"rawnaq-backup.json",data:txt}).then(function(){toast("تم التنزيل")},showTxt)},showTxt)}catch(err){showTxt()}return}
+  if(a==="copy-json"){var ta=$("#pv-json");try{navigator.clipboard.writeText(ta.value).then(function(){toast("تم النسخ ✓")},function(){ta.select()})}catch(err){ta.select()}return}
+  if(a==="del-ask"){$("#pv-out").innerHTML='<div class="card stack" style="border-color:var(--red)"><b>متأكدة؟</b><p class="small">سيُحذف ملفك وروتينك ورفّك وعلاجاتك وصورك من هذا الهاتف، ولا يمكن استعادتها إلا من نسخة احتياطية.</p><div class="row"><button data-act="del-yes" style="background:var(--red)">نعم، احذفي كل شيء</button><button class="soft" data-act="del-no">لا، أبقيها</button></div></div>';return}
+  if(a==="del-no"){$("#pv-out").innerHTML="";return}
+  if(a==="del-yes"){S=blank();mem=null;try{localStorage.removeItem(KEY)}catch(err){}stack=[];route={name:"welcome"};render();toast("تم حذف بياناتك");return}
+  if(a==="save-cycle"){var l=$("#me-clast").value;if(!l){toast("اختاري تاريخ بداية آخر دورة");return}S.profile.cycle={last:l,len:+$("#me-clen").value||28};save();toast("تم الحفظ، تظهر في التقويم");render();return}
+  if(a==="clear-cycle"){S.profile.cycle=null;save();render();return}
+  if(a==="occ-save"){var ty=$("#o-type").value,dt=$("#o-date").value;if(!dt){toast("اختاري التاريخ");return}S.occasion={type:ty,label:OCC[ty],date:dt};save();render();return}
+  if(a==="occ-clear"){S.occasion=null;save();render();return}
+  if(a==="fb-preview"){fb.like=$("#fb-like").value.trim();fb.miss=$("#fb-miss").value.trim();fb.best=$("#fb-best").value;fb.clinic=$("#fb-clinic").value;fb.prof=$("#fb-prof").checked;
+    if(!fb.stars&&!fb.like&&!fb.miss){toast("اكتبي شيئاً أو اختاري تقييماً");return}var t=fbText();
+    $("#fb-out").innerHTML='<div class="card stack"><b>هذه الرسالة التي سترسلينها:</b><pre id="fb-text" style="white-space:pre-wrap;font-family:var(--font);margin:0;background:var(--soft);padding:12px;border-radius:12px;font-size:.9rem"></pre><a class="btn" id="fb-wa" target="_blank" rel="noopener">أرسليها عبر واتساب</a><button class="soft" data-act="fb-copy">نسخ الرسالة</button><p class="xs muted">أرسليها إلى الشخص الذي شارككِ رابط رونق.</p></div>';
+    $("#fb-text").textContent=t;$("#fb-wa").href="https://wa.me/"+OWNER_WA+"?text="+encodeURIComponent(t);$("#fb-out").scrollIntoView({behavior:"smooth"});return}
+  if(a==="fb-copy"){var tx=fbText();try{navigator.clipboard.writeText(tx).then(function(){toast("تم النسخ ✓")},function(){})}catch(err){}return}
+});
+document.addEventListener("change",function(e){var t=e.target;
+  if(t.dataset.task){var k=dkey(),c=S.checks[k]||[],i=c.indexOf(t.dataset.task);if(t.checked&&i<0)c.push(t.dataset.task);if(!t.checked&&i>-1)c.splice(i,1);S.checks[k]=c;save();var y=window.scrollY;render();window.scrollTo(0,y);if(dayPct(k)===1)toast("أكملتِ روتين اليوم كاملاً 🌸");return}
+  if(t.id==="f-ramadan"){S.profile.ramadan=t.checked;save();render();toast(t.checked?"رمضان كريم 🌙":"عدنا إلى الروتين المعتاد");return}
+  if(t.id==="t-am"||t.id==="t-pm"){S.amTime=$("#t-am").value;S.pmTime=$("#t-pm").value;save();calLinks();return}
+  if(t.id==="f-cycle"){$("#cycle-f").hidden=!t.checked;return}
+  if(t.id==="pv-photos"){S.privacy.hidePhotos=t.checked;save();return}
+  if(t.id==="pv-anon"){S.privacy.anon=t.checked;save();return}
+  if(t.id==="pv-consent"){S.profile.consent=t.checked;S.profile.consentAt=new Date().toISOString();save();render();return}
+  if(t.id==="b-share"){bk.share=t.checked;return}
+  if(t.dataset.csIns){cs.ins[t.dataset.csIns]=t.checked;return}
+  if((t.id==="codeCam"||t.id==="codeFile")&&t.files&&t.files[0]){scanFile(t.files[0]);t.value="";return}
+  if((t.id==="photoCam"||t.id==="photoFile")&&t.files&&t.files[0]){compressPhoto(t.files[0],function(src){S.photos.push({date:dkey(),src:src});if(S.photos.length>6)S.photos.splice(1,1);save();t.value="";toast("أُضيفت الصورة");render()});return}
+});
+document.addEventListener("submit",function(e){e.preventDefault();
+  if(e.target.id==="askform"){var q=$("#ask").value;$("#ask").value="";ask(q);return}
+  if(e.target.id==="csearch"){rerender({q:$("#cq").value});return}
+});
+route=S.profile?{name:"home",params:{}}:{name:"welcome",params:{}};
+render();
+})();
+</script>
+
+</body>
+</html>
